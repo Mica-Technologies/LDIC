@@ -65,13 +65,17 @@ public final class HudReservations {
     }
 
     private static void update() {
-        // Swap: what was drawn last frame is the input now; this frame's reports start empty.
-        Map<Object, float[]> swap = previous;
-        previous = reported;
-        reported = swap;
-        reported.clear();
+        // Swap: what was drawn last frame is the input now; this frame's reports start empty. A
+        // frame in which no element drew (HUD hidden, a cached HUD pass) keeps the boxes from
+        // before, so the next frame that draws is already placed.
+        if (!reported.isEmpty()) {
+            Map<Object, float[]> swap = previous;
+            previous = reported;
+            reported = swap;
+            reported.clear();
+        }
 
-        // No element drew (none enabled, no OneConfig): the mods' suppliers are not even called.
+        // Until an element has drawn (none enabled, no OneConfig) the mods' suppliers are not called.
         List<HudAvoidance.Box> areas = previous.isEmpty() ? Collections.emptyList() : reservedAreas();
         if (areas.isEmpty()) {
             offsets.clear();

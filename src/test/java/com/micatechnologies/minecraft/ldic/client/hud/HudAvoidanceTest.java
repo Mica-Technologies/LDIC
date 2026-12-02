@@ -110,6 +110,32 @@ class HudAvoidanceTest {
     }
 
     @Test
+    void aStackAboveACornerAreaMovesUpAsAStack() {
+        // A minimap in the lower right corner, with three rows stacked over its top part. Moving
+        // them one by one would send the first up, the next left and invert the rest; as a group
+        // they go up together, in order and in their column.
+        List<Box> map = Collections.singletonList(new Box(380, 170, 96, 96));
+        List<Element> els = Arrays.asList(el(420, 255, 56, 10), el(420, 235, 56, 10), el(420, 245, 56, 10));
+        float[] out = HudAvoidance.solve(W, H, map, els);
+        assertClear(els, out, map);
+        for (int i = 0; i < els.size(); i++) {
+            assertEquals(0, out[2 * i], 0.001, "row " + i + " stays in its column");
+            assertEquals(-95, out[2 * i + 1], 0.001, "row " + i);
+        }
+    }
+
+    @Test
+    void aGroupWithNoRoomMovesOneByOne() {
+        // Two rows over a map that leaves no room for both together above or beside it, so each
+        // finds its own spot; neither overlaps the map or the other.
+        List<Box> map = Collections.singletonList(new Box(0, 20, W, H - 20));
+        List<Element> els = Arrays.asList(el(10, 15, 40, 10), el(300, 40, 40, 10));
+        float[] out = HudAvoidance.solve(W, H, map, els);
+        assertClear(els, out, map);
+        assertArrayEquals(new float[] {0, -5, 0, -30}, out, 0.001f);
+    }
+
+    @Test
     void aMovedElementAvoidsOnesThatStay() {
         // The nearest spot left of the map is taken by an element that does not overlap it.
         List<Box> map = Collections.singletonList(new Box(380, 170, 96, 96));

@@ -9,12 +9,14 @@ import java.util.List;
  * ({@code LdicApi.hud()}). Pure Java, in scaled GUI pixels.
  *
  * <p>All elements are placed together. One that overlaps no reserved area stays where the player
- * put it and becomes an obstacle for the others. Each one that does overlap is moved, top to
- * bottom, to the nearest spot on the screen that is clear of the reserved areas, the elements
- * that stay and the ones already moved, so a stack of rows moves as a stack. A straight move
- * (only up/down or only sideways) is tried first, a diagonal one only when no straight one is
- * free. If no spot avoids the other elements, it only avoids the reserved areas; if none does
- * that either, the element stays where it is.</p>
+ * put it and becomes an obstacle for the others. The ones that overlap an area move together, by
+ * one offset: the one that puts their bounding box at the nearest spot on the screen clear of
+ * the reserved areas, the elements that stay and the ones already moved. So a stack of rows
+ * moves as a stack, keeping its order and its column. Only when the whole group has no free spot
+ * does each element move on its own, top to bottom. A straight move (only up/down or only
+ * sideways) is tried first, a diagonal one only when no straight one is free. If no spot avoids
+ * the other elements, an element only avoids the reserved areas; if none does that either, it
+ * stays where it is.</p>
  *
  * <p>Text elements change width from frame to frame. To keep one from flipping between two
  * nearly equal spots, a move in the same direction as last frame's counts {@link #STICKY} pixels
@@ -91,40 +93,103 @@ public final class HudAvoidance {
             return out;
         }
         List<Box> obstacles = new ArrayList<>(areas);
-        List<Integer> moving = new ArrayList<>();
+        // The elements to move, grouped by the first area each overlaps.
+        List<List<Integer>> groups = new ArrayList<>();
+        for (int a = 0; a < areas.size(); a++) {
+            groups.add(new ArrayList<>());
+        }
         for (int i = 0; i < n; i++) {
             Box b = elements.get(i).box;
-            if (!b.isEmpty() && overlapsAny(b, areas)) {
-                moving.add(i);
-            } else if (!b.isEmpty()) {
+            if (b.isEmpty()) {
+                continue;
+            }
+            int a = firstOverlap(b, areas);
+            if (a >= 0) {
+                groups.get(a).add(i);
+            } else {
                 obstacles.add(b);
             }
         }
-        // Top to bottom, then left to right, so a stack keeps its order.
-        moving.sort((a, c) -> {
-            Box p = elements.get(a).box;
-            Box q = elements.get(c).box;
-            int k = Float.compare(p.y, q.y);
-            if (k == 0) {
-                k = Float.compare(p.x, q.x);
-            }
-            return k != 0 ? k : Integer.compare(a, c);
-        });
-        for (int i : moving) {
-            Element e = elements.get(i);
-            Box placed = place(e, screenW, screenH, obstacles);
-            if (placed == null) {
-                placed = place(e, screenW, screenH, areas);
-            }
-            if (placed == null) {
-                obstacles.add(e.box);
+        for (List<Integer> group : groups) {
+            if (group.isEmpty()) {
                 continue;
             }
-            out[2 * i] = placed.x - e.box.x;
-            out[2 * i + 1] = placed.y - e.box.y;
-            obstacles.add(placed);
+            // Top to bottom, then left to right.
+            group.sort((a, c) -> {
+                Box p = elements.get(a).box;
+                Box q = elements.get(c).box;
+                int k = Float.compare(p.y, q.y);
+                if (k == 0) {
+                    k = Float.compare(p.x, q.x);
+                }
+                return k != 0 ? k : Integer.compare(a, c);
+            });
+            if (group.size() > 1 && moveTogether(group, elements, screenW, screenH, obstacles, out)) {
+                continue;
+            }
+            for (int i : group) {
+                moveAlone(i, elements.get(i), screenW, screenH, obstacles, areas, out);
+            }
         }
         return out;
+    }
+
+    /**
+     * Moves a group of elements by one shared offset, the one that places their bounding box
+     * nearest; false when the box has no free spot.
+     */
+    private static boolean moveTogether(List<Integer> group, List<Element> elements, float screenW, float screenH,
+            List<Box> obstacles, float[] out) {
+        float x0 = Float.MAX_VALUE;
+        float y0 = Float.MAX_VALUE;
+        float x1 = -Float.MAX_VALUE;
+        float y1 = -Float.MAX_VALUE;
+        for (int i : group) {
+            Box b = elements.get(i).box;
+            x0 = Math.min(x0, b.x);
+            y0 = Math.min(y0, b.y);
+            x1 = Math.max(x1, b.x + b.w);
+            y1 = Math.max(y1, b.y + b.h);
+        }
+        Element first = elements.get(group.get(0));
+        Box bounds = new Box(x0, y0, x1 - x0, y1 - y0);
+        Box placed = place(new Element(bounds, first.lastDirX, first.lastDirY), screenW, screenH, obstacles);
+        if (placed == null) {
+            return false;
+        }
+        float dx = placed.x - bounds.x;
+        float dy = placed.y - bounds.y;
+        for (int i : group) {
+            Box b = elements.get(i).box;
+            out[2 * i] = dx;
+            out[2 * i + 1] = dy;
+            obstacles.add(new Box(b.x + dx, b.y + dy, b.w, b.h));
+        }
+        return true;
+    }
+
+    private static void moveAlone(int i, Element e, float screenW, float screenH, List<Box> obstacles,
+            List<Box> areas, float[] out) {
+        Box placed = place(e, screenW, screenH, obstacles);
+        if (placed == null) {
+            placed = place(e, screenW, screenH, areas);
+        }
+        if (placed == null) {
+            obstacles.add(e.box);
+            return;
+        }
+        out[2 * i] = placed.x - e.box.x;
+        out[2 * i + 1] = placed.y - e.box.y;
+        obstacles.add(placed);
+    }
+
+    private static int firstOverlap(Box b, List<Box> areas) {
+        for (int a = 0; a < areas.size(); a++) {
+            if (b.overlaps(areas.get(a))) {
+                return a;
+            }
+        }
+        return -1;
     }
 
     /** The nearest free spot for {@code e} among {@code obstacles}, or null. */
