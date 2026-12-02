@@ -98,9 +98,12 @@ class BuiltinThemesTest {
         s.define(Function.num("page_rows", false, a -> 3));
         s.define(Function.num("page_scroll", false, a -> 0));
         s.define(Function.num("page_fit", false, a -> 3, Type.NUMBER));
+        s.define(Function.num("page_fit_wrapped", false, a -> 3, Type.NUMBER, Type.NUMBER, Type.STRING, Type.NUMBER, Type.NUMBER));
+        s.define(Function.num("page_row_y", false, a -> 0, Type.NUMBER));
+        s.define(Function.num("page_row_height", false, a -> 22, Type.NUMBER));
         s.define(Function.bool("page_more", false, a -> false));
         s.define(Function.bool("page_row_is", false, a -> true, Type.NUMBER, Type.STRING));
-        for (String f : new String[] {"page_row_kind", "page_row_label", "page_row_text", "page_row_tooltip"}) {
+        for (String f : new String[] {"page_row_kind", "page_row_label", "page_row_text", "page_row_tooltip", "page_row_lines"}) {
             s.define(Function.str(f, false, a -> "", Type.NUMBER));
         }
         s.define(Function.num("page_row_value", false, a -> 0.5, Type.NUMBER));

@@ -2,6 +2,8 @@ package com.micatechnologies.minecraft.ldic.client.menu;
 
 import com.micatechnologies.minecraft.ldic.Ldic;
 import com.micatechnologies.minecraft.ldic.api.MenuPage;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -23,6 +25,8 @@ final class ClassicPageScreen extends GuiScreen {
     private static final int ROW_HEIGHT = 24;
     private static final int TOP = 36;
     private static final int COLUMN = 240;
+    /** A wrapped text row grows by this for each line after its first. */
+    private static final int LINE_HEIGHT = 10;
 
     private final MenuPage page;
     private final GuiScreen parent;
@@ -39,15 +43,68 @@ final class ClassicPageScreen extends GuiScreen {
         this.rows = page.rows();
     }
 
+    /** Each row's top on its page, and where each page starts (text rows wrap, so pages vary). */
+    private int[] rowY = new int[0];
+    private int[] pageStarts = {0};
+
+    /** Lays the rows out in pages of the room the screen has; {@link #first} is a page start. */
+    private void layoutPages() {
+        int room = Math.max(ROW_HEIGHT, height - TOP - 40);
+        rowY = new int[rows.size()];
+        List<Integer> starts = new ArrayList<>();
+        int y = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            int h = ROW_HEIGHT;
+            MenuPage.Row row = rows.get(i);
+            if (row.kind() == MenuPage.Kind.TEXT) {
+                List<String> lines;
+                try {
+                    lines = fontRenderer.listFormattedStringToWidth(row.label(), COLUMN);
+                } catch (RuntimeException e) {
+                    failed(e);
+                    lines = Collections.emptyList();
+                }
+                h += Math.max(0, lines.size() - 1) * LINE_HEIGHT;
+            }
+            if (starts.isEmpty() || (y > 0 && y + h > room)) {
+                starts.add(i);
+                y = 0;
+            }
+            rowY[i] = y;
+            y += h;
+        }
+        pageStarts = new int[Math.max(1, starts.size())];
+        for (int i = 0; i < starts.size(); i++) {
+            pageStarts[i] = starts.get(i);
+        }
+        int page = 0;
+        for (int p = 0; p < pageStarts.length; p++) {
+            if (pageStarts[p] <= first) {
+                page = p;
+            }
+        }
+        first = pageStarts[page];
+        perPage = (page + 1 < pageStarts.length ? pageStarts[page + 1] : rows.size()) - first;
+    }
+
+    /** The page start {@code step} pages from the current one, held at either end. */
+    private int pageStart(int step) {
+        for (int p = 0; p < pageStarts.length; p++) {
+            if (pageStarts[p] == first) {
+                return pageStarts[Math.max(0, Math.min(pageStarts.length - 1, p + step))];
+            }
+        }
+        return first;
+    }
+
     @Override
     public void initGui() {
         buttonList.clear();
-        perPage = Math.max(1, (height - TOP - 40) / ROW_HEIGHT);
-        first = Math.max(0, Math.min(first, Math.max(0, rows.size() - 1)) / perPage * perPage);
+        layoutPages();
         int x = (width - COLUMN) / 2;
         for (int i = first; i < Math.min(rows.size(), first + perPage); i++) {
             MenuPage.Row row = rows.get(i);
-            int y = TOP + (i - first) * ROW_HEIGHT;
+            int y = TOP + rowY[i];
             switch (row.kind()) {
                 case TOGGLE:
                 case CHOICE:
@@ -61,7 +118,7 @@ final class ClassicPageScreen extends GuiScreen {
                     break;
             }
         }
-        boolean paged = rows.size() > perPage;
+        boolean paged = pageStarts.length > 1;
         int bottom = height - 28;
         if (paged) {
             GuiButton previous = new GuiButton(PREVIOUS, width / 2 - 154, bottom, 100, 20, "<");
@@ -81,12 +138,10 @@ final class ClassicPageScreen extends GuiScreen {
         } else if (button.id == PREVIOUS && !rebuild) {
             // The buttons are rebuilt before the next frame, not here: GuiScreen is still walking
             // buttonList for this click, and a rebuilt button under the pointer would fire too.
-            first = Math.max(0, first - perPage);
+            first = pageStart(-1);
             rebuild = true;
         } else if (button.id == NEXT && !rebuild) {
-            if (first + perPage < rows.size()) {
-                first += perPage;
-            }
+            first = pageStart(1);
             rebuild = true;
         } else if (button.id >= FIRST_ROW && button.id - FIRST_ROW < rows.size() && !(button instanceof Slider)) {
             try {
@@ -133,11 +188,16 @@ final class ClassicPageScreen extends GuiScreen {
             int x = (width - COLUMN) / 2;
             for (int i = first; i < Math.min(rows.size(), first + perPage); i++) {
                 MenuPage.Row row = rows.get(i);
-                int y = TOP + (i - first) * ROW_HEIGHT;
+                int y = TOP + rowY[i];
                 if (row.kind() == MenuPage.Kind.SECTION) {
                     drawString(fontRenderer, row.label(), x, y + 8, 0xFFFFA0);
                 } else if (row.kind() == MenuPage.Kind.TEXT) {
-                    drawString(fontRenderer, row.label(), x, y + 6, 0xC0C0C0);
+                    // Wrapped to the column; the row's height was set for its lines at layout.
+                    int ly = y + 6;
+                    for (String line : fontRenderer.listFormattedStringToWidth(row.label(), COLUMN)) {
+                        drawString(fontRenderer, line, x, ly, 0xC0C0C0);
+                        ly += LINE_HEIGHT;
+                    }
                 }
                 if (mouseX >= x && mouseX < x + COLUMN && mouseY >= y && mouseY < y + 20 && !row.tooltip().isEmpty()) {
                     tooltip = row.tooltip();

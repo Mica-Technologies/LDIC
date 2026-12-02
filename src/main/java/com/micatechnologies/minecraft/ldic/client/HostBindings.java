@@ -203,6 +203,14 @@ public final class HostBindings {
         scope.define(Function.num("page_rows", false, a -> page == null ? 0 : page.rows()));
         scope.define(Function.num("page_scroll", false, a -> page == null ? 0 : page.scroll()));
         scope.define(Function.num("page_fit", false, a -> page == null ? 0 : page.fit((int) a[0].num()), NUMBER));
+        // Text rows that wrap: (height, width, font, size, line height) -> rows to draw; then each
+        // row's y and height, and its label wrapped to that width.
+        scope.define(Function.num("page_fit_wrapped", false, a -> page == null ? 0
+                : page.fitWrapped(a[0].num(), a[1].num(), a[2].str(), a[3].num(), a[4].num()),
+                NUMBER, NUMBER, STRING, NUMBER, NUMBER));
+        scope.define(Function.num("page_row_y", false, a -> page == null ? 0 : page.rowY((int) a[0].num()), NUMBER));
+        scope.define(Function.num("page_row_height", false, a -> page == null ? 22 : page.rowHeight((int) a[0].num()), NUMBER));
+        scope.define(Function.str("page_row_lines", false, a -> page == null ? "" : page.lines((int) a[0].num()), NUMBER));
         scope.define(Function.bool("page_more", false, a -> page != null && page.more()));
         scope.define(Function.bool("page_row_is", false, a -> page != null && page.kind((int) a[0].num()).equals(a[1].str()), NUMBER, STRING));
         scope.define(Function.str("page_row_kind", false, a -> page == null ? "" : page.kind((int) a[0].num()), NUMBER));

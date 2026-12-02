@@ -29,6 +29,8 @@ public final class LdicPageScreen extends GuiScreen implements ThemeScreenDriver
         this.manager = manager;
         this.parent = parent;
         this.view = new PageView(page);
+        // The current theme's fonts, so text rows wrap the way the theme draws them.
+        this.view.fonts(name -> manager.fonts().get(name));
         this.driver = new ThemeScreenDriver(manager, theme, SCREEN, this, false);
     }
 

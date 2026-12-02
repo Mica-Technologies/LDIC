@@ -66,7 +66,10 @@ from the first one in view, so a factory's `index` is the row number.
 | --- | --- |
 | `page_title()` | The page's title |
 | `page_rows()` | How many rows the page has |
-| `page_fit(n)` | Tells LDIC the screen has room for `n` rows; gives how many to draw. Use it as the factory's `count`. |
+| `page_fit(n)` | Tells LDIC the screen has room for `n` rows; gives how many to draw. Use it as the factory's `count`. Every row is then one line high. |
+| `page_fit_wrapped(height, width, font, size, line_height)` | Instead of `page_fit`: text rows wrap to `width` in `font` at `size`, and each extra line makes the row `line_height` taller. Gives how many rows fit in `height`; use it as the factory's `count` (the base layer passes `elem_height, elem_width, 'page_font', 10, 12.5`). |
+| `page_row_y(i)`, `page_row_height(i)` | With `page_fit_wrapped`: where row `i` starts below the first row in view, and its height (22, plus `line_height` per extra line; rows are 4 apart). Use them as the row's `y` and `height`. |
+| `page_row_lines(i)` | With `page_fit_wrapped`: a text row's label as wrapped, lines joined by line breaks. Draw it with a `line_spacing` of `line_height / size`. |
 | `page_scroll()`, `page_more()` | The first row in view, and whether there are rows below the last |
 | `page_row_is(i, kind)` | Whether row `i` is a `'section'`, `'text'`, `'toggle'`, `'slider'`, `'choice'` or `'button'` |
 | `page_row_kind(i)` | The same as a string |
