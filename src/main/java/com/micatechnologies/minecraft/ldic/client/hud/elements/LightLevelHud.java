@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
@@ -14,7 +13,7 @@ import net.minecraft.world.World;
  * Optional sky-light toggle for surface builders worried about which blocks the
  * sun reaches.
  */
-public class LightLevelHud extends SingleTextHud {
+public class LightLevelHud extends LdicTextHud {
 
     /** Show sky light instead of block light. Block light is the more common need
      *  (mob-spawn checking) so it's the default. */

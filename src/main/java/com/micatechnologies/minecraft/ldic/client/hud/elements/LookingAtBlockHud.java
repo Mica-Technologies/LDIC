@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.RayTraceResult;
@@ -11,7 +10,7 @@ import net.minecraft.util.math.RayTraceResult;
  * what they're about to mine), and works without flooding the screen with the
  * full debug overlay.
  */
-public class LookingAtBlockHud extends SingleTextHud {
+public class LookingAtBlockHud extends LdicTextHud {
 
     public LookingAtBlockHud() {
         super("Block", false, 5, 5);

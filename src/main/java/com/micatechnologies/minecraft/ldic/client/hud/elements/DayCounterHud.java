@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.World;
 
@@ -8,7 +7,7 @@ import net.minecraft.world.World;
  * Day counter — shows the in-game day number (world ticks / 24000 + 1). Modeled on
  * EvergreenHUD's day-counter element.
  */
-public class DayCounterHud extends SingleTextHud {
+public class DayCounterHud extends LdicTextHud {
 
     public DayCounterHud() {
         super("Day", false, 5, 5);

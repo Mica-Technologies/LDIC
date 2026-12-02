@@ -3,6 +3,7 @@ package com.micatechnologies.minecraft.ldic.client.hud.elements;
 import cc.polyfrost.oneconfig.config.core.OneColor;
 import cc.polyfrost.oneconfig.hud.BasicHud;
 import cc.polyfrost.oneconfig.libs.universal.UMatrixStack;
+import com.micatechnologies.minecraft.ldic.client.hud.HudReservations;
 import com.micatechnologies.minecraft.ldic.client.hud.HudThemeColours;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -30,8 +31,32 @@ public abstract class VisualHud extends BasicHud {
     /** Draws at (0, 0) in the HUD's own units; {@code example} in the HUD editor. */
     protected abstract void render(Minecraft mc, boolean example);
 
+    /** This frame's offset out of other mods' reserved HUD areas ({@link HudReservations}); never saved. */
+    private transient float nudgeX;
+    private transient float nudgeY;
+    private transient boolean drawn;
+
+    @Override
+    public void drawAll(UMatrixStack matrices, boolean example) {
+        nudgeX = example ? 0 : HudReservations.dx(this);
+        nudgeY = example ? 0 : HudReservations.dy(this);
+        drawn = false;
+        super.drawAll(matrices, example);
+        if (drawn && !example) {
+            HudReservations.report(this, position.getX(), position.getY(), position.getWidth(), position.getHeight());
+        }
+    }
+
+    @Override
+    protected void drawBackground(float x, float y, float width, float height, float scale) {
+        super.drawBackground(x + nudgeX, y + nudgeY, width, height, scale);
+    }
+
     @Override
     protected void draw(UMatrixStack matrices, float x, float y, float scale, boolean example) {
+        drawn = true;
+        x += nudgeX;
+        y += nudgeY;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player == null && !example) {
             return;

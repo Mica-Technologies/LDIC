@@ -1,13 +1,12 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 
 /**
  * FPS HUD — reads Minecraft's debug-overlay FPS field (which is what F3 displays).
  * Modeled on EvergreenHUD's FPS element.
  */
-public class FpsHud extends SingleTextHud {
+public class FpsHud extends LdicTextHud {
 
     public FpsHud() {
         super("FPS", false, 5, 5);

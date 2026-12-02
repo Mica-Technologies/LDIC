@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -13,7 +12,7 @@ import net.minecraft.world.World;
  * on EvergreenHUD's block-above element — useful for parkour / vertical-tunnel
  * navigation where you want to know what's about to drop on you.
  */
-public class BlockAboveHud extends SingleTextHud {
+public class BlockAboveHud extends LdicTextHud {
 
     public BlockAboveHud() {
         super("Above", false, 5, 5);

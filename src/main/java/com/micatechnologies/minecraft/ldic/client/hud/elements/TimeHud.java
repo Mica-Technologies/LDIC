@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import net.minecraft.client.Minecraft;
@@ -13,7 +12,7 @@ import net.minecraft.world.World;
  * clock in 12-hour AM/PM form, since the Alto layouts sit it beside the day counter
  * where players read it as "what time is it in-world".
  */
-public class TimeHud extends SingleTextHud {
+public class TimeHud extends LdicTextHud {
 
     @Switch(name = "Show In-Game Time (else: real time)")
     public boolean inGame = true;

@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import java.util.Collection;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
@@ -14,7 +13,7 @@ import net.minecraft.potion.PotionEffect;
  * beyond that condensed to "+N more" so the line stays a reasonable width on a
  * crowded PvP loadout.
  */
-public class ActiveEffectsHud extends SingleTextHud {
+public class ActiveEffectsHud extends LdicTextHud {
 
     @Switch(name = "Show duration")
     public boolean showDuration = false;

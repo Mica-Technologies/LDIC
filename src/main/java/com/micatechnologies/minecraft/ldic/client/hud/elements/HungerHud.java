@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -9,7 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * answer different questions — hunger decides whether you can sprint, saturation
  * decides how soon you'll need to eat.
  */
-public class HungerHud extends SingleTextHud {
+public class HungerHud extends LdicTextHud {
 
     public HungerHud() {
         super("Food", false, 5, 5);

@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -9,7 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * Health value; this fills the obvious gap so survival / PvP layouts can show
  * a real HP readout without relying on the vanilla hearts overlay.
  */
-public class HealthHud extends SingleTextHud {
+public class HealthHud extends LdicTextHud {
 
     public HealthHud() {
         super("HP", false, 5, 5);

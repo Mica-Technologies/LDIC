@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -9,7 +8,7 @@ import net.minecraft.client.Minecraft;
  * "frames per second", FTI asks "ms per frame", which is the more useful number when
  * comparing GPU/CPU budgets between scenes.
  */
-public class FtiHud extends SingleTextHud {
+public class FtiHud extends LdicTextHud {
 
     public FtiHud() {
         super("FTI", false, 5, 5);

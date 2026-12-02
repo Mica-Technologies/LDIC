@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -10,7 +9,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * number above the XP bar but no percent-to-next progress; this exposes both so
  * you can tell at a glance how close you are to the next enchant.
  */
-public class XpHud extends SingleTextHud {
+public class XpHud extends LdicTextHud {
 
     /** Show "L30 (45%)" instead of just "L30". Default on — the progress percent is
      *  the value-add over the vanilla XP bar number. */

@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -10,7 +9,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * element. Per-HUD options (color the values, hide the Y axis, etc.) live on this class
  * and are auto-surfaced by OneConfig under the HUD's settings page.
  */
-public class CoordsHud extends SingleTextHud {
+public class CoordsHud extends LdicTextHud {
 
     @Switch(name = "Show Y")
     public boolean showY = true;

@@ -1,10 +1,9 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /** JVM heap usage. Modeled on EvergreenHUD's memory element. */
-public class MemoryHud extends SingleTextHud {
+public class MemoryHud extends LdicTextHud {
 
     @Switch(name = "Show as %")
     public boolean asPercent = false;

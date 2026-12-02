@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
@@ -10,7 +9,7 @@ import net.minecraft.client.network.NetworkPlayerInfo;
  * list player info NetworkPlayerInfo.responseTime. Modeled on EvergreenHUD's ping
  * element.
  */
-public class PingHud extends SingleTextHud {
+public class PingHud extends LdicTextHud {
 
     public PingHud() {
         super("Ping", false, 5, 5);

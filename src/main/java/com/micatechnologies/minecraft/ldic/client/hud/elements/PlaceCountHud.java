@@ -1,10 +1,9 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /** Blocks placed this session. Reads from {@link HudStateTracker}. Modeled on
  *  EvergreenHUD's place-count element. */
-public class PlaceCountHud extends SingleTextHud {
+public class PlaceCountHud extends LdicTextHud {
 
     public PlaceCountHud() {
         super("Placed", false, 5, 5);

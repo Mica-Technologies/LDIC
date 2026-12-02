@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -11,7 +10,7 @@ import net.minecraft.item.ItemStack;
  * armor-durability HUD, since a tool breaking mid-action is more disruptive than
  * armor degrading slowly over time.
  */
-public class DurabilityHud extends SingleTextHud {
+public class DurabilityHud extends LdicTextHud {
 
     /** Show "1245 (98%)" instead of just "1245". */
     @Switch(name = "Show percent")

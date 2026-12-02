@@ -1,10 +1,9 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /** Lifetime click count (this session). Reads from {@link HudStateTracker}. Modeled on
  *  EvergreenHUD's click-counter ("CCounter") element. */
-public class ClickCounterHud extends SingleTextHud {
+public class ClickCounterHud extends LdicTextHud {
 
     public ClickCounterHud() {
         super("Clicks", false, 5, 5);

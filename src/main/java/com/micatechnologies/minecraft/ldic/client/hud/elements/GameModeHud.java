@@ -1,12 +1,11 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 
 /** Current gamemode (Survival / Creative / Adventure / Spectator). Modeled on
  *  EvergreenHUD's gamemode element. */
-public class GameModeHud extends SingleTextHud {
+public class GameModeHud extends LdicTextHud {
 
     public GameModeHud() {
         super("Mode", false, 5, 5);

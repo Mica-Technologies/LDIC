@@ -1,10 +1,9 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /** Current play-session length in HH:MM:SS, reset on logout / world-leave. Reads from
  *  {@link HudStateTracker}. Modeled on EvergreenHUD's playtime element. */
-public class PlaytimeHud extends SingleTextHud {
+public class PlaytimeHud extends LdicTextHud {
 
     public PlaytimeHud() {
         super("Played", false, 5, 5);

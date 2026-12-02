@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Dropdown;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -9,7 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * Horizontal movement speed in miles-per-hour, km/h, blocks-per-second or blocks-per-tick.
  * Modeled on EvergreenHUD's speed element, which offers the same real-world units.
  */
-public class SpeedHud extends SingleTextHud {
+public class SpeedHud extends LdicTextHud {
 
     /** A representative walking-ish speed, used to render the layout-editor preview. */
     private static final double EXAMPLE_PER_TICK = 0.27;

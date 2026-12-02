@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
@@ -11,7 +10,7 @@ import net.minecraft.world.World;
  * where "how much vertical room do I have" decides whether the next column fits.
  * Modeled on EvergreenHUD's height-limit element.
  */
-public class HeightLimitHud extends SingleTextHud {
+public class HeightLimitHud extends LdicTextHud {
 
     @Switch(name = "Show Absolute Limit")
     public boolean absolute = false;

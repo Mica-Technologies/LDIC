@@ -1,10 +1,9 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /** Clicks per second (left-click). Reads from {@link HudStateTracker}. Modeled on
  *  EvergreenHUD's CPS element. */
-public class CpsHud extends SingleTextHud {
+public class CpsHud extends LdicTextHud {
 
     public CpsHud() {
         super("CPS", false, 5, 5);

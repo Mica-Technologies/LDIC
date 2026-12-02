@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -11,7 +10,7 @@ import net.minecraft.item.ItemStack;
  * the player knows when something's about to break. Modeled on EvergreenHUD's armour
  * element.
  */
-public class ArmourHud extends SingleTextHud {
+public class ArmourHud extends LdicTextHud {
 
     public ArmourHud() {
         super("Armor", false, 5, 5);

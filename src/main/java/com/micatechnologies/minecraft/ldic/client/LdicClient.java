@@ -1,6 +1,7 @@
 package com.micatechnologies.minecraft.ldic.client;
 
 import com.micatechnologies.minecraft.ldic.client.hud.HotbarHud;
+import com.micatechnologies.minecraft.ldic.client.hud.HudReservations;
 import com.micatechnologies.minecraft.ldic.client.hud.OneConfigSupport;
 import com.micatechnologies.minecraft.ldic.client.inventory.InventoryScreens;
 import com.micatechnologies.minecraft.ldic.client.inventory.SurvivalSearch;
@@ -33,6 +34,7 @@ public final class LdicClient {
         hotbar = new HotbarHud(settings);
         MinecraftForge.EVENT_BUS.register(new InventoryScreens(settings));
         MinecraftForge.EVENT_BUS.register(new SurvivalSearch());
+        MinecraftForge.EVENT_BUS.register(new HudReservations());
         OneConfigSupport.start();
         menu.addThemeListener(OneConfigSupport::themeChanged);
     }

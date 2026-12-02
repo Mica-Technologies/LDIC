@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -8,7 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * Food saturation — vanilla's hidden hunger buffer that drains before the visible food
  * meter starts ticking down. Modeled on EvergreenHUD's saturation element.
  */
-public class SaturationHud extends SingleTextHud {
+public class SaturationHud extends LdicTextHud {
 
     public SaturationHud() {
         super("Saturation", false, 5, 5);

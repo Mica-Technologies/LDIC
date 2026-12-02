@@ -58,6 +58,16 @@ For other mods (`api`, the only supported surface; no LDIC internals in its sign
   `mod_page` screen (`LdicPageScreen`), which every theme has from the base layer
   `themes/_base/theme.json` (`ThemeLoader.overBase`, merged under each menu theme), or
   `ClassicPageScreen` with no theme. Every call into a mod's supplier is guarded.
+- `LdicApi.hud()` is a `HudRegistry`: `reserve(id, Supplier<HudRect>)` / `release(id)`, areas in
+  scaled GUI pixels read once per frame (null = free). `client.hud.HudReservations` reads them at
+  `RenderTickEvent` START (guarded, logged once per id) and places LDIC's elements with the pure
+  `HudAvoidance.solve` from the boxes they reported the frame before; `LdicTextHud` (base of the
+  text elements) and `VisualHud` add the offset in `draw`/`drawBackground` only when not
+  `example`, so saved positions and the Edit HUD screen never change. Text elements extend
+  `LdicTextHud`, never `SingleTextHud` directly. Fields added to a HUD class must be `transient`
+  (OneConfig saves HUD objects with Gson).
+- `LdicApi.API_VERSION` is set by a method call on purpose (not a compile-time constant, so a
+  caller reads the installed LDIC's value); raise it in `version()` when the API gains something.
 
 Minecraft-facing (`client`):
 - `render`: all drawing goes through `Gfx.gl()`, a per-thread `GlBackend`: `McGl` (GlStateManager +

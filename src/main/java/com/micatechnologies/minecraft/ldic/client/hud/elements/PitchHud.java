@@ -1,11 +1,10 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
 /** Vertical look angle. Modeled on EvergreenHUD's pitch element. */
-public class PitchHud extends SingleTextHud {
+public class PitchHud extends LdicTextHud {
 
     public PitchHud() {
         super("Pitch", false, 5, 5);

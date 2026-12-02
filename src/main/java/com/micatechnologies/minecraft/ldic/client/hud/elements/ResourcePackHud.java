@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IResourcePack;
@@ -9,7 +8,7 @@ import net.minecraft.client.resources.IResourcePack;
  * Name of the topmost (highest-priority) enabled resource pack. Modeled on
  * EvergreenHUD's resource-pack element.
  */
-public class ResourcePackHud extends SingleTextHud {
+public class ResourcePackHud extends LdicTextHud {
 
     public ResourcePackHud() {
         super("Pack", false, 5, 5);

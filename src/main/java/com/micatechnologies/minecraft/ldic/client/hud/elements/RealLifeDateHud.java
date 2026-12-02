@@ -1,12 +1,11 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Dropdown;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 /** Real-world date. Modeled on EvergreenHUD's RealLifeDate element. */
-public class RealLifeDateHud extends SingleTextHud {
+public class RealLifeDateHud extends LdicTextHud {
 
     @Dropdown(name = "Format", options = {
         "ISO (YYYY-MM-DD)", "US (MM/DD/YYYY)", "EU (DD.MM.YYYY)", "Long (MMM D, YYYY)"

@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumFacing;
@@ -11,7 +10,7 @@ import net.minecraft.util.EnumFacing;
  * optionally with the full axis label ("North", "South-East", etc.). Modeled on
  * EvergreenHUD's direction element.
  */
-public class DirectionHud extends SingleTextHud {
+public class DirectionHud extends LdicTextHud {
 
     @Switch(name = "Long Names")
     public boolean longNames = false;

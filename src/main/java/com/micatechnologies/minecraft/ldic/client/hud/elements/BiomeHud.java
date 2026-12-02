@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -10,7 +9,7 @@ import net.minecraft.world.biome.Biome;
  * Biome HUD — displays the registered name of the biome the player currently stands in.
  * Modeled on EvergreenHUD's biome element.
  */
-public class BiomeHud extends SingleTextHud {
+public class BiomeHud extends LdicTextHud {
 
     public BiomeHud() {
         super("Biome", false, 5, 5);

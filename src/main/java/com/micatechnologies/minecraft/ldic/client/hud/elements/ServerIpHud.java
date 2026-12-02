@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 
@@ -9,7 +8,7 @@ import net.minecraft.client.multiplayer.ServerData;
  * "Singleplayer" / "Realms" / "LAN" depending on the session type. Modeled on
  * EvergreenHUD's server-IP element.
  */
-public class ServerIpHud extends SingleTextHud {
+public class ServerIpHud extends LdicTextHud {
 
     public ServerIpHud() {
         super("Server", false, 5, 5);

@@ -1,11 +1,10 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
 /** Horizontal look angle (raw degrees). Modeled on EvergreenHUD's yaw element. */
-public class YawHud extends SingleTextHud {
+public class YawHud extends LdicTextHud {
 
     public YawHud() {
         super("Yaw", false, 5, 5);

@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.config.annotations.Text;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 
 /**
  * User-defined text widget. Each instance owns one editable text field; the user types
@@ -15,7 +14,7 @@ import cc.polyfrost.oneconfig.hud.SingleTextHud;
  * which would require a custom OneConfig option type to surface dynamically-sized
  * lists. With placeholders, 10 fixed slots is plenty.</p>
  */
-public class CustomTextHud extends SingleTextHud {
+public class CustomTextHud extends LdicTextHud {
 
     @Text(name = "Text")
     public String text = "";

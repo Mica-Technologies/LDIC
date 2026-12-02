@@ -1,0 +1,77 @@
+package com.micatechnologies.minecraft.ldic.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Test;
+
+class HudApiTest {
+
+    @Test
+    void reservationsKeepTheirFirstOrderAndReplaceById() {
+        HudRegistry r = new HudRegistry();
+        Supplier<HudRect> a = () -> HudRect.of(0, 0, 10, 10);
+        Supplier<HudRect> b = () -> null;
+        Supplier<HudRect> a2 = () -> HudRect.of(5, 5, 10, 10);
+        r.reserve("m:a", a);
+        r.reserve("m:b", b);
+        r.reserve("m:a", a2);
+        Map<String, Supplier<HudRect>> all = r.reservations();
+        assertEquals(Arrays.asList("m:a", "m:b"), new ArrayList<>(all.keySet()));
+        assertSame(a2, all.get("m:a"));
+        assertTrue(r.release("m:a"));
+        assertFalse(r.release("m:a"));
+        assertEquals(Arrays.asList("m:b"), new ArrayList<>(r.reservations().keySet()));
+        // What a caller read earlier is a snapshot: later changes do not show in it.
+        assertEquals(2, all.size());
+        assertThrows(UnsupportedOperationException.class, () -> r.reservations().clear());
+    }
+
+    @Test
+    void aReservationNeedsAnIdAndASupplier() {
+        HudRegistry r = new HudRegistry();
+        assertThrows(IllegalArgumentException.class, () -> r.reserve("", () -> null));
+        assertThrows(NullPointerException.class, () -> r.reserve(null, () -> null));
+        assertThrows(NullPointerException.class, () -> r.reserve("m:a", null));
+    }
+
+    @Test
+    void rectangles() {
+        HudRect r = HudRect.of(10, 20, 30, 40);
+        assertEquals(40, r.right());
+        assertEquals(60, r.bottom());
+        assertEquals(r, HudRect.fromEdges(10, 20, 40, 60));
+        assertEquals(r.hashCode(), HudRect.fromEdges(10, 20, 40, 60).hashCode());
+        assertNotEquals(r, HudRect.of(10, 20, 30, 41));
+        assertEquals(HudRect.of(8, 18, 34, 44), r.grow(2));
+        assertTrue(HudRect.of(0, 0, -5, 10).isEmpty());
+        assertEquals(0, HudRect.of(0, 0, -5, 10).width());
+        assertFalse(r.isEmpty());
+    }
+
+    @Test
+    void theRegistryIsShared() {
+        assertSame(LdicApi.hud(), LdicApi.hud());
+        assertNull(LdicApi.hud().reservations().get("nobody:here"));
+    }
+
+    @Test
+    void theVersionIsReadAtRunTimeNotInlined() throws ReflectiveOperationException {
+        assertEquals(2, LdicApi.API_VERSION);
+        // A compile-time constant would be copied into callers, which then could not tell an
+        // older LDIC from a newer one. A field set by a method call is read from LDIC itself.
+        Field f = LdicApi.class.getField("API_VERSION");
+        assertEquals(2, f.getInt(null));
+        LdicApi.class.getMethod("hud");
+    }
+}

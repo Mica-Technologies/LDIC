@@ -2,7 +2,6 @@ package com.micatechnologies.minecraft.ldic.client.hud.elements;
 
 import cc.polyfrost.oneconfig.events.EventManager;
 import cc.polyfrost.oneconfig.events.event.ReceivePacketEvent;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import cc.polyfrost.oneconfig.libs.eventbus.Subscribe;
 import net.minecraft.network.play.server.SPacketTimeUpdate;
 
@@ -18,7 +17,7 @@ import net.minecraft.network.play.server.SPacketTimeUpdate;
  * the HUD module's lifecycle and the HUD can't get a Forge subscription set up
  * otherwise.</p>
  */
-public class TpsHud extends SingleTextHud {
+public class TpsHud extends LdicTextHud {
 
     /** Wall-clock millis of the previous SPacketTimeUpdate arrival, or 0 before any. */
     private transient long lastUpdated = 0L;
