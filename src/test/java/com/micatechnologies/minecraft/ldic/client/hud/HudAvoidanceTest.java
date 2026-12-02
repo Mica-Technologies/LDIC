@@ -125,6 +125,50 @@ class HudAvoidanceTest {
     }
 
     @Test
+    void theRowsBelowAPushedRowMoveWithItAsOneColumn() {
+        // A panel reserved over the top of a five-row column in the top right corner, the way a
+        // target panel there met the Alto Compact rows: only the first two rows overlap it. They
+        // must not jump below the rest; the whole column moves down together, in order.
+        List<Box> panel = Collections.singletonList(new Box(380, 0, 100, 24));
+        List<Element> els = Arrays.asList(el(420, 4, 56, 8), el(400, 14, 76, 8), el(430, 24, 46, 8),
+            el(410, 34, 66, 8), el(420, 44, 56, 8));
+        float[] out = HudAvoidance.solve(W, H, panel, els);
+        assertClear(els, out, panel);
+        for (int i = 0; i < els.size(); i++) {
+            assertEquals(0, out[2 * i], 0.001, "row " + i + " stays in its column");
+            assertEquals(out[1], out[2 * i + 1], 0.001, "row " + i + " moves with the column");
+        }
+        assertEquals(20, out[1], 0.001, "flush under the panel");
+    }
+
+    @Test
+    void aColumnThatFitsNowhereLeavesItsOtherRowsWhereTheyAre() {
+        // The column reaches the bottom of the screen, so it cannot move down as a block, and the
+        // panel spans the screen's width: the overlapping row alone moves, the others stay.
+        List<Box> panel = Collections.singletonList(new Box(0, 0, W, 20));
+        List<Element> els = new ArrayList<>();
+        for (float y = 10; y + 10 <= H; y += 10) {
+            els.add(el(420, y, 56, 8));
+        }
+        float[] out = HudAvoidance.solve(W, H, panel, els);
+        assertClear(els, out, panel);
+        for (int i = 1; i < els.size(); i++) {
+            if (els.get(i).box.y >= 20) {
+                assertEquals(0, out[2 * i + 1], 0.001, "row " + i + " stays");
+            }
+        }
+    }
+
+    @Test
+    void rowsSideBySideAreNotAColumn() {
+        Box b = new Box(100, 10, 50, 8);
+        assertTrue(HudAvoidance.stacked(b, new Box(110, 20, 50, 8)));
+        assertTrue(HudAvoidance.stacked(b, new Box(90, 0, 20, 8)));
+        assertFalse(HudAvoidance.stacked(b, new Box(160, 10, 50, 8)), "beside it");
+        assertFalse(HudAvoidance.stacked(b, new Box(100, 30, 50, 8)), "too far below");
+    }
+
+    @Test
     void aGroupWithNoRoomMovesOneByOne() {
         // Two rows over a map that leaves no room for both together above or beside it, so each
         // finds its own spot; neither overlaps the map or the other.

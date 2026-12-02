@@ -11,9 +11,11 @@ import java.util.List;
  * <p>All elements are placed together. One that overlaps no reserved area stays where the player
  * put it and becomes an obstacle for the others. The ones that overlap an area move together, by
  * one offset: the one that puts their bounding box at the nearest spot on the screen clear of
- * the reserved areas, the elements that stay and the ones already moved. So a stack of rows
- * moves as a stack, keeping its order and its column. Only when the whole group has no free spot
- * does each element move on its own, top to bottom. A straight move (only up/down or only
+ * the reserved areas, the elements that stay and the ones already moved. The rows stacked above
+ * and below them in the same column (within {@link #STACK_GAP}) go with them, so a column moves
+ * as one block, keeping its order, instead of its overlapping rows jumping past the others. When
+ * the whole column has no free spot, only the overlapping elements move, together; when they have
+ * none either, each moves on its own, top to bottom. A straight move (only up/down or only
  * sideways) is tried first, a diagonal one only when no straight one is free. If no spot avoids
  * the other elements, an element only avoids the reserved areas; if none does that either, it
  * stays where it is.</p>
@@ -26,6 +28,8 @@ public final class HudAvoidance {
 
     /** How much shorter a move in last frame's direction counts. */
     public static final float STICKY = 8f;
+    /** Rows this close above or below a moving element, in its column, move with it. */
+    public static final float STACK_GAP = 6f;
     /** Edges this close count as touching, not overlapping. */
     static final float EPS = 0.01f;
 
@@ -92,12 +96,12 @@ public final class HudAvoidance {
         if (areas.isEmpty() || n == 0) {
             return out;
         }
-        List<Box> obstacles = new ArrayList<>(areas);
         // The elements to move, grouped by the first area each overlaps.
         List<List<Integer>> groups = new ArrayList<>();
         for (int a = 0; a < areas.size(); a++) {
             groups.add(new ArrayList<>());
         }
+        boolean[] moving = new boolean[n];
         for (int i = 0; i < n; i++) {
             Box b = elements.get(i).box;
             if (b.isEmpty()) {
@@ -106,24 +110,47 @@ public final class HudAvoidance {
             int a = firstOverlap(b, areas);
             if (a >= 0) {
                 groups.get(a).add(i);
-            } else {
-                obstacles.add(b);
+                moving[i] = true;
             }
         }
+        // Each group's column: the rows stacked against it, taken in by one group only.
+        List<List<Integer>> columns = new ArrayList<>();
         for (List<Integer> group : groups) {
+            List<Integer> column = new ArrayList<>(group);
+            for (int k = 0; k < column.size(); k++) {
+                Box b = elements.get(column.get(k)).box;
+                for (int j = 0; j < n; j++) {
+                    if (!moving[j] && !elements.get(j).box.isEmpty() && stacked(b, elements.get(j).box)) {
+                        moving[j] = true;
+                        column.add(j);
+                    }
+                }
+            }
+            columns.add(column);
+        }
+        List<Box> obstacles = new ArrayList<>(areas);
+        for (int i = 0; i < n; i++) {
+            if (!moving[i] && !elements.get(i).box.isEmpty()) {
+                obstacles.add(elements.get(i).box);
+            }
+        }
+        for (int g = 0; g < groups.size(); g++) {
+            List<Integer> group = groups.get(g);
             if (group.isEmpty()) {
                 continue;
             }
-            // Top to bottom, then left to right.
-            group.sort((a, c) -> {
-                Box p = elements.get(a).box;
-                Box q = elements.get(c).box;
-                int k = Float.compare(p.y, q.y);
-                if (k == 0) {
-                    k = Float.compare(p.x, q.x);
+            List<Integer> column = columns.get(g);
+            sortTopDown(group, elements);
+            sortTopDown(column, elements);
+            if (column.size() > group.size() && moveTogether(column, elements, screenW, screenH, obstacles, out)) {
+                continue;
+            }
+            // The column fits nowhere: its other rows stay, and only the overlapping ones move.
+            for (int i : column) {
+                if (!group.contains(i)) {
+                    obstacles.add(elements.get(i).box);
                 }
-                return k != 0 ? k : Integer.compare(a, c);
-            });
+            }
             if (group.size() > 1 && moveTogether(group, elements, screenW, screenH, obstacles, out)) {
                 continue;
             }
@@ -132,6 +159,30 @@ public final class HudAvoidance {
             }
         }
         return out;
+    }
+
+    /** Whether {@code o} sits directly above or below {@code b}, in the same column, within {@link #STACK_GAP}. */
+    static boolean stacked(Box b, Box o) {
+        boolean sameColumn = b.x < o.x + o.w - EPS && o.x < b.x + b.w - EPS;
+        if (!sameColumn) {
+            return false;
+        }
+        float below = o.y - (b.y + b.h);
+        float above = b.y - (o.y + o.h);
+        return (below > -EPS && below <= STACK_GAP) || (above > -EPS && above <= STACK_GAP);
+    }
+
+    /** Top to bottom, then left to right. */
+    private static void sortTopDown(List<Integer> list, List<Element> elements) {
+        list.sort((a, c) -> {
+            Box p = elements.get(a).box;
+            Box q = elements.get(c).box;
+            int k = Float.compare(p.y, q.y);
+            if (k == 0) {
+                k = Float.compare(p.x, q.x);
+            }
+            return k != 0 ? k : Integer.compare(a, c);
+        });
     }
 
     /**
