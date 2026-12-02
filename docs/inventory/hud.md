@@ -21,7 +21,8 @@ options (colours, units, which parts to show) on its settings page.
 
 When another mod draws something fixed on the HUD and tells LDIC where (a minimap in a corner,
 say; see [the LDIC API](../mods/api.md#reserved-hud-areas)), any of these HUDs that would overlap
-it is drawn just beside it instead, clear of your other HUDs. Your layout is not changed: the HUD
+it is drawn just beside it instead, clear of your other HUDs (and of other mods' HUDs that take
+part the same way, which move along with these). Your layout is not changed: the HUD
 goes back to its place when the other mod's panel is hidden, and **Edit HUD** always shows where
 you put it.
 

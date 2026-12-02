@@ -60,10 +60,14 @@ For other mods (`api`, the only supported surface; no LDIC internals in its sign
   `ClassicPageScreen` with no theme. Every call into a mod's supplier is guarded.
 - `LdicApi.hud()` is a `HudRegistry`: `reserve(id, Supplier<HudRect>)` / `release(id)`, areas in
   scaled GUI pixels read once per frame (null = free). `client.hud.HudReservations` reads them at
-  `RenderTickEvent` START (guarded, logged once per id) and places LDIC's elements with the pure
-  `HudAvoidance.solve` from the boxes they reported the frame before; `LdicTextHud` (base of the
+  `RenderTickEvent` START (guarded, logged once per id) and places every HUD through the pure
+  `HudPlacement.SHARED` (per-key box, offset and age; a key not reported for `FORGET_MS` of
+  drawing time, i.e. time in frames where some HUD reported, is dropped) and `HudAvoidance.solve`
+  from the boxes reported in earlier frames; `LdicTextHud` (base of the
   text elements) and `VisualHud` add the offset in `draw`/`drawBackground` only when not
-  `example`, so saved positions and the Edit HUD screen never change. Text elements extend
+  `example`, so saved positions and the Edit HUD screen never change. Other mods' HUDs join the
+  same placement with `HudRegistry.place(id, x, y, w, h)` -> `HudOffset` (API 3; one key object
+  per id, never equal to an LDIC element). Text elements extend
   `LdicTextHud`, never `SingleTextHud` directly. Fields added to a HUD class must be `transient`
   (OneConfig saves HUD objects with Gson).
 - `LdicApi.API_VERSION` is set by a method call on purpose (not a compile-time constant, so a

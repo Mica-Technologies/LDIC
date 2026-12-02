@@ -4,7 +4,9 @@ Other mods can add their own entries to the title screen, the pause menu and the
 screen, and describe a settings page that LDIC draws for them. The entry and the page look like
 the rest of the menu in whatever theme a pack uses, and still work when there is no theme at all.
 A mod that draws on the in-game HUD can also [reserve its area](#reserved-hud-areas), so LDIC's
-own HUD elements stay out of it.
+own HUD elements stay out of it, and a mod with HUDs the player places can
+[move them clear of those areas too](#moving-your-own-hud-clear-of-reserved-areas), together with
+LDIC's.
 
 A mod that only adds a plain button to those screens (in `InitGuiEvent`, or by mixin) needs
 none of this: LDIC keeps such buttons working as they are. The API is for a cleaner fit.
@@ -50,6 +52,7 @@ or later while the game runs.
 | --- | --- |
 | 1 | Menu entries and pages (`LdicApi.menus()`) |
 | 2 | [Reserved HUD areas](#reserved-hud-areas) (`LdicApi.hud()`) |
+| 3 | [Moving your own HUD clear of reserved areas](#moving-your-own-hud-clear-of-reserved-areas) (`LdicApi.hud().place`) |
 
 A player may have an older LDIC than the one you compiled against, so check the version before
 using a newer part:
@@ -190,7 +193,108 @@ How LDIC makes room:
 - The player's saved positions never change. An element is drawn at the new spot only while the
   area is reserved, and goes back as soon as it is free. The **Edit HUD** screen always shows the
   saved positions.
-- Only LDIC's own HUD elements move. Other mods' HUDs, OneConfig ones included, are not affected.
+- LDIC's own HUD elements move, and the HUDs of mods that
+  [ask where to draw](#moving-your-own-hud-clear-of-reserved-areas). Other HUDs are not
+  affected.
+
+## Moving your own HUD clear of reserved areas
+
+Since API version 3. If your mod has HUDs the player places (OneConfig HUDs, say), they can end
+up under a reserved area just like LDIC's. Ask LDIC where to draw each one, every frame, and it
+moves clear of reserved areas the same way LDIC's elements do: placed together with them, so a
+stack of your HUD and LDIC's moves as one stack and none is pushed on top of another.
+
+```java
+HudOffset o = LdicApi.hud().place("mymod:speed", x, y, width, height);
+// draw the HUD, background included, at (x + o.x(), y + o.y())
+```
+
+- Call `place` once in every frame in which the HUD draws, **before** drawing it, on the client
+  thread. Pass the box the player put it at: its saved position and its size as drawn, in scaled
+  GUI pixels. Use the same id every frame (`modid:name`), one per HUD.
+- The box you pass is used from the next frame on: LDIC places every HUD once per frame, before
+  any draws, from the boxes reported the frames before. A HUD that stops calling is forgotten
+  after half a second of drawn frames.
+- **Never call it on OneConfig's Edit HUD screen** (where `example` is true), and draw at the
+  saved position there, so the player always sees and edits where they put the HUD.
+- Nothing is saved: the HUD goes back to its own place as soon as the area is free again. Keep
+  the offset in `transient` fields: OneConfig saves HUD objects with Gson.
+
+A base class for a mod's OneConfig text HUDs, with LDIC as an **optional** dependency: the HUDs
+work the same without LDIC (or with an LDIC older than API version 3), and only a separate class
+ever names an LDIC type, so nothing tries to load LDIC's classes when it is not there.
+
+```java
+// The only class that names LDIC. Touched only after LdicCompat.HUD says LDIC 3+ is there.
+final class LdicHudBridge {
+    private LdicHudBridge() {
+    }
+
+    static int apiVersion() {
+        return LdicApi.API_VERSION;   // read from the installed LDIC, not your copy
+    }
+
+    /** This frame's {dx, dy}. */
+    static float[] place(String id, float x, float y, float width, float height) {
+        HudOffset o = LdicApi.hud().place(id, x, y, width, height);
+        return new float[] {o.x(), o.y()};
+    }
+}
+
+// Names no LDIC type, so it loads without LDIC.
+final class LdicCompat {
+    static final boolean HUD = Loader.isModLoaded("ldic") && LdicHudBridge.apiVersion() >= 3;
+
+    private LdicCompat() {
+    }
+}
+
+// Your HUDs extend this instead of SingleTextHud. Its fields, signatures and locals use no LDIC
+// type either, only floats and float[].
+public abstract class MyModTextHud extends SingleTextHud {
+
+    /** This frame's offset; never saved. */
+    private transient float nudgeX;
+    private transient float nudgeY;
+
+    protected MyModTextHud(String title, boolean enabled, int x, int y) {
+        super(title, enabled, x, y);
+    }
+
+    /** The id LDIC knows this HUD by; the same every frame. */
+    protected String hudId() {
+        return "mymod:" + getClass().getSimpleName();
+    }
+
+    @Override
+    public void drawAll(UMatrixStack matrices, boolean example) {
+        nudgeX = 0;
+        nudgeY = 0;
+        if (!example && LdicCompat.HUD && shouldShow()) {
+            float[] o = LdicHudBridge.place(hudId(), position.getX(), position.getY(),
+                    position.getWidth(), position.getHeight());
+            nudgeX = o[0];
+            nudgeY = o[1];
+        }
+        super.drawAll(matrices, example);
+    }
+
+    @Override
+    protected void drawBackground(float x, float y, float width, float height, float scale) {
+        super.drawBackground(x + nudgeX, y + nudgeY, width, height, scale);
+    }
+
+    @Override
+    public void draw(UMatrixStack matrices, float x, float y, float scale, boolean example) {
+        super.draw(matrices, x + nudgeX, y + nudgeY, scale, example);
+    }
+}
+```
+
+For a `BasicHud` that draws itself, do the same: work out the offset in `drawAll`, and add it in
+`drawBackground` and to the `x` and `y` your own `draw` is given.
+`position.getWidth()` and `getHeight()` before `super.drawAll` are the size of the frame before,
+which is what LDIC places from anyway.
 
 ## Trying it without a second mod
 

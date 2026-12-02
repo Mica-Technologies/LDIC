@@ -114,7 +114,8 @@ See the wiki: [creative search and sort](https://mica-technologies.github.io/LDI
 - **Settings pages** described as rows (switches, sliders, choices, buttons): LDIC draws and
   scrolls them in the theme's style, so the mod writes no GUI code.
 - **Reserved HUD areas**: a mod that draws on the HUD (a minimap, say) reserves its rectangle,
-  and LDIC's own HUD elements are drawn clear of it without changing the player's layout.
+  and LDIC's own HUD elements are drawn clear of it without changing the player's layout. A
+  mod's own movable HUDs can ask LDIC where to draw and move clear of it together with LDIC's.
 - Mods that add plain buttons to those screens, by Forge event or by mixin, keep working as they
   are.
 
