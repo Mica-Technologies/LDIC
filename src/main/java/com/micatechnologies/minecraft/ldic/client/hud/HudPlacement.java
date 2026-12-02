@@ -32,6 +32,11 @@ public final class HudPlacement {
 
     /** How long a HUD that stopped reporting still counts, in milliseconds of drawing time. */
     public static final long FORGET_MS = 500;
+    /**
+     * The most one frame adds to the drawing time, so a single long frame (a lag spike) cannot
+     * forget the HUDs that happened not to draw in it.
+     */
+    static final long MAX_FRAME_MS = 50;
 
     /** The one used in the game. */
     public static final HudPlacement SHARED = new HudPlacement();
@@ -118,7 +123,7 @@ public final class HudPlacement {
     public void update(long nowMs, float screenW, float screenH, List<HudAvoidance.Box> areas) {
         if (anyFresh) {
             if (lastNow != Long.MIN_VALUE) {
-                drawingTime += Math.max(0, nowMs - lastNow);
+                drawingTime += Math.max(0, Math.min(MAX_FRAME_MS, nowMs - lastNow));
             }
             for (Iterator<Entry> it = entries.values().iterator(); it.hasNext(); ) {
                 Entry e = it.next();

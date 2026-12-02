@@ -124,6 +124,22 @@ class HudPlacementTest {
     }
 
     @Test
+    void oneLongFrameForgetsNothing() {
+        HudPlacement p = new HudPlacement();
+        frame(p, MAP);
+        p.report(ldicElement, 400, 200, 60, 10);
+        p.place("m:hud", 400, 212, 60, 10);
+        frame(p, MAP);
+        float dy = p.dy(ldicElement);
+        // A two-second hitch in a frame where only the other mod's HUD drew.
+        p.place("m:hud", 400, 212, 60, 10);
+        now += 2000;
+        frame(p, MAP);
+        assertEquals(2, p.keys().size());
+        assertEquals(dy, p.dy(ldicElement));
+    }
+
+    @Test
     void theDirectionOfLastFramesMoveIsKept() {
         HudPlacement p = new HudPlacement();
         // A row in an area 8 px nearer its bottom edge than its top: it moves down.
