@@ -3,6 +3,8 @@
 Other mods can add their own entries to the title screen, the pause menu and the options
 screen, and describe a settings page that LDIC draws for them. The entry and the page look like
 the rest of the menu in whatever theme a pack uses, and still work when there is no theme at all.
+A mod that draws on the in-game HUD can also [reserve its area](#reserved-hud-areas), so LDIC's
+own HUD elements stay out of it.
 
 A mod that only adds a plain button to those screens (in `InitGuiEvent`, or by mixin) needs
 none of this: LDIC keeps such buttons working as they are. The API is for a cleaner fit.
@@ -38,7 +40,30 @@ public void init(FMLInitializationEvent event) {
 ```
 
 Registration works at any time and in any load order: before LDIC's own pre-init, during init,
-or later while the game runs. `LdicApi.API_VERSION` (1 for now) goes up when something is added.
+or later while the game runs.
+
+### Which LDIC is installed
+
+`LdicApi.API_VERSION` goes up when something is added to the API:
+
+| Version | Adds |
+| --- | --- |
+| 1 | Menu entries and pages (`LdicApi.menus()`) |
+| 2 | [Reserved HUD areas](#reserved-hud-areas) (`LdicApi.hud()`) |
+
+A player may have an older LDIC than the one you compiled against, so check the version before
+using a newer part:
+
+```java
+if (LdicApi.API_VERSION >= 2) {
+    LdicHudCompat.register();   // the only class that calls LdicApi.hud()
+}
+```
+
+This works when you compile against LDIC with API version 2 or later: from version 2 on the
+field is read from the installed LDIC at run time, and an LDIC with version 1 answers 1. Compiled
+against version 1, the compiler copies the value 1 into your mod, so the check tells you nothing;
+there, catch `NoSuchMethodError` around the newer call instead.
 
 ## Entries
 
@@ -130,6 +155,42 @@ options screen.
 With a menu theme in play the page is the theme's `mod_page` screen (theme authors: see
 [Entries and pages from mods](../themes/mod-menus.md)). Without one it is a plain vanilla-style
 screen with the same rows.
+
+## Reserved HUD areas
+
+LDIC's [HUD elements](../inventory/hud.md) are placed by the player, so one can end up where your
+mod draws on the HUD (a minimap in a corner, say). Reserve that area, and LDIC draws any of its
+elements that would overlap it somewhere nearby instead:
+
+```java
+LdicApi.hud().reserve("mymod:minimap", () -> {
+    if (!MyMinimap.isShowing()) {
+        return null;                       // nothing reserved this frame
+    }
+    MyMinimap.Box b = MyMinimap.box();     // where it draws, already worked out
+    return HudRect.of(b.x, b.y, b.size, b.size).grow(2);
+});
+```
+
+- The supplier is called once per frame, on the client thread, before the HUD is drawn. Keep it
+  cheap: return a rectangle you already have, or `null` when you draw nothing this frame (your
+  HUD is off, a screen is open, the debug screen is up, the screen is too small).
+- Rectangles are in **scaled GUI pixels**, the coordinates `RenderGameOverlayEvent` draws in
+  (`ScaledResolution`), with the origin at the top left. Include any border or margin you want
+  kept clear; `grow(n)` adds `n` on every side.
+- Reserving the same id again replaces the supplier. `LdicApi.hud().release(id)` ends the
+  reservation; you can also just return `null` while you are not drawing.
+- If the supplier throws, LDIC logs it once and treats the area as free.
+
+How LDIC makes room:
+
+- Only elements that overlap a reserved area move. Each goes to the nearest free spot: just
+  above, below, left or right of the area, on the screen, and clear of LDIC's other elements. A
+  stack of rows moves as a stack, in its order.
+- The player's saved positions never change. An element is drawn at the new spot only while the
+  area is reserved, and goes back as soon as it is free. The **Edit HUD** screen always shows the
+  saved positions.
+- Only LDIC's own HUD elements move. Other mods' HUDs, OneConfig ones included, are not affected.
 
 ## Trying it without a second mod
 

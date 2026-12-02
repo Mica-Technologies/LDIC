@@ -19,6 +19,12 @@ options (colours, units, which parts to show) on its settings page.
 | Counters | CPS, Click Counter, Blocks Placed, Session Playtime |
 | Custom Text | Ten slots for your own text, with `%placeholders%`: `%player%`, `%x%`, `%y%`, `%z%`, `%dim%`, `%biome%`, `%server%`, `%time%`, `%realtime%`, `%date%`, `%fps%`, `%direction%` |
 
+When another mod draws something fixed on the HUD and tells LDIC where (a minimap in a corner,
+say; see [the LDIC API](../mods/api.md#reserved-hud-areas)), any of these HUDs that would overlap
+it is drawn just beside it instead, clear of your other HUDs. Your layout is not changed: the HUD
+goes back to its place when the other mod's panel is hidden, and **Edit HUD** always shows where
+you put it.
+
 ## Visual HUDs
 
 The same information, drawn instead of written, in less space. Each follows the menu theme's
