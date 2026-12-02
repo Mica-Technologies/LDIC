@@ -52,7 +52,7 @@ or later while the game runs.
 | --- | --- |
 | 1 | Menu entries and pages (`LdicApi.menus()`) |
 | 2 | [Reserved HUD areas](#reserved-hud-areas) (`LdicApi.hud()`) |
-| 3 | [Moving your own HUD clear of reserved areas](#moving-your-own-hud-clear-of-reserved-areas) (`LdicApi.hud().place`) |
+| 3 | [Moving your own HUD clear of reserved areas](#moving-your-own-hud-clear-of-reserved-areas) (`LdicApi.hud().place`), [the HUD theme colours](#the-hud-theme-colours) (`themeColours()`, `addThemeListener`) |
 
 A player may have an older LDIC than the one you compiled against, so check the version before
 using a newer part:
@@ -211,7 +211,8 @@ HudOffset o = LdicApi.hud().place("mymod:speed", x, y, width, height);
 
 - Call `place` once in every frame in which the HUD draws, **before** drawing it, on the client
   thread. Pass the box the player put it at: its saved position and its size as drawn, in scaled
-  GUI pixels. Use the same id every frame (`modid:name`), one per HUD.
+  GUI pixels. Use the same id every frame (`modid:name`), and a different one for every HUD,
+  including several instances of one HUD class: HUDs sharing an id overwrite each other's box.
 - The box you pass is used from the next frame on: LDIC places every HUD once per frame, before
   any draws, from the boxes reported the frames before. A HUD that stops calling is forgotten
   after half a second of drawn frames.
@@ -261,10 +262,11 @@ public abstract class MyModTextHud extends SingleTextHud {
         super(title, enabled, x, y);
     }
 
-    /** The id LDIC knows this HUD by; the same every frame. */
-    protected String hudId() {
-        return "mymod:" + getClass().getSimpleName();
-    }
+    /**
+     * The id LDIC knows this HUD by, such as "mymod:speed": a constant, the same every frame,
+     * and different for every HUD instance (two instances of one class need two ids).
+     */
+    protected abstract String hudId();
 
     @Override
     public void drawAll(UMatrixStack matrices, boolean example) {
@@ -295,6 +297,35 @@ For a `BasicHud` that draws itself, do the same: work out the offset in `drawAll
 `drawBackground` and to the `x` and `y` your own `draw` is given.
 `position.getWidth()` and `getHeight()` before `super.drawAll` are the size of the frame before,
 which is what LDIC places from anyway.
+
+## The HUD theme colours
+
+Since API version 3. LDIC's "Theme" HUD style takes its colours from the menu theme. Your HUDs can
+use the same colours, and hear when they change:
+
+```java
+HudColours c = LdicApi.hud().themeColours();
+int background = c.background();   // ARGB, usually translucent
+int text = c.text();               // ARGB, opaque
+int accent = c.accent();           // ARGB, opaque
+
+LdicApi.hud().addThemeListener(() -> {
+    if (myStyleIsTheme()) {
+        applyColours(LdicApi.hud().themeColours());
+    }
+});
+```
+
+- `themeColours()` reads the current theme each time; call it on the client thread. Without a
+  menu theme it answers LDIC's defaults (a dark panel, light text, the inventory accent).
+- A theme listener runs on the client thread each time a menu theme is loaded (the player picks
+  another, or resources reload), after LDIC's own HUDs under the Theme style have taken the new
+  colours. It does not run for the theme already loaded when you add it, so read the colours
+  once when you start too. Adding the same listener twice does nothing;
+  `removeThemeListener(listener)` removes it. If it throws, LDIC logs it once and keeps calling
+  it on later changes.
+- With LDIC optional, call both from your bridge class (the one that names LDIC types), behind
+  the same `API_VERSION >= 3` check as above, and hand your HUDs plain ints.
 
 ## Trying it without a second mod
 

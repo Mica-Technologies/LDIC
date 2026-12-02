@@ -69,7 +69,11 @@ For other mods (`api`, the only supported surface; no LDIC internals in its sign
   same placement with `HudRegistry.place(id, x, y, w, h)` -> `HudOffset` (API 3; one key object
   per id, never equal to an LDIC element). Text elements extend
   `LdicTextHud`, never `SingleTextHud` directly. Fields added to a HUD class must be `transient`
-  (OneConfig saves HUD objects with Gson).
+  (OneConfig saves HUD objects with Gson). `HudRegistry.themeColours()` / `addThemeListener` (API 3)
+  wrap `HudThemeColours.colours()` (keep its name: older SUM reflects into it) and
+  `HudThemeListeners.SHARED`, fired from `OneConfigSupport.themeChanged` after LDIC's own re-apply.
+  The first-boot copy from SUM's `sum.json` (`SumMigration`) needs at least one `@HUD` key;
+  preset indices alone migrate nothing, so the default presets apply.
 - `LdicApi.API_VERSION` is set by a method call on purpose (not a compile-time constant, so a
   caller reads the installed LDIC's value); raise it in `version()` when the API gains something.
 
