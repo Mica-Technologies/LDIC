@@ -24,7 +24,8 @@ public final class LdicApi {
     /**
      * Raised when something is added to the API, so a mod can check it at run time before using
      * a newer part: 1 = {@link #menus()}, 2 = {@link #hud()}, 3 = {@link HudRegistry#place}
-     * (other mods' HUDs placed together with LDIC's).
+     * (other mods' HUDs placed together with LDIC's), {@link HudRegistry#themeColours} and
+     * {@link HudRegistry#addThemeListener}.
      *
      * <p>Up to version 1 this was a compile-time constant, which the compiler copies into the
      * calling mod: a mod built against version 1 always reads 1. From version 2 on it is set

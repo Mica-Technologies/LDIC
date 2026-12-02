@@ -46,9 +46,18 @@ public final class OneConfigSupport {
         refresh.run();
     }
 
-    /** After a menu theme load: the "Theme" HUD style takes the new theme's colours, nothing moves. */
+    /**
+     * After a menu theme load: the "Theme" HUD style takes the new theme's colours, nothing moves;
+     * then other mods' theme listeners ({@code LdicApi.hud().addThemeListener}) run, with or
+     * without OneConfig.
+     */
     public static void themeChanged() {
-        themeChanged.run();
+        try {
+            themeChanged.run();
+        } finally {
+            HudThemeListeners.SHARED.fire((r, t) ->
+                    Ldic.LOGGER.error("LDIC: a mod's HUD theme listener ({}) failed; it keeps being called", r, t));
+        }
     }
 
     private static Runnable themeChanged = () -> { };

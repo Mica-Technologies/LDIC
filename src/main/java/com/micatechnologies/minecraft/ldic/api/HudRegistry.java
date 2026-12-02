@@ -1,6 +1,8 @@
 package com.micatechnologies.minecraft.ldic.api;
 
 import com.micatechnologies.minecraft.ldic.client.hud.HudPlacement;
+import com.micatechnologies.minecraft.ldic.client.hud.HudThemeColours;
+import com.micatechnologies.minecraft.ldic.client.hud.HudThemeListeners;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -35,13 +37,15 @@ public final class HudRegistry {
     /** A copy for the per-frame read: replaced on every change, never modified. */
     private volatile Map<String, Supplier<HudRect>> snapshot = Collections.emptyMap();
     private final HudPlacement placement;
+    private final HudThemeListeners themeListeners;
 
     HudRegistry() {
-        this(HudPlacement.SHARED);
+        this(HudPlacement.SHARED, HudThemeListeners.SHARED);
     }
 
-    HudRegistry(HudPlacement placement) {
+    HudRegistry(HudPlacement placement, HudThemeListeners themeListeners) {
         this.placement = placement;
+        this.themeListeners = themeListeners;
     }
 
     /**
@@ -100,6 +104,33 @@ public final class HudRegistry {
         }
         float[] o = placement.place(id, x, y, width, height);
         return HudOffset.of(o[0], o[1]);
+    }
+
+    /**
+     * The current menu theme's HUD colours, the ones LDIC's "Theme" HUD style uses, so your HUDs
+     * can match it. Since API version 3. Client thread only; read them again after a
+     * {@linkplain #addThemeListener theme change}.
+     */
+    public HudColours themeColours() {
+        int[] c = HudThemeColours.colours();
+        return new HudColours(c[0], c[1], c[2]);
+    }
+
+    /**
+     * Runs {@code listener} on the client thread each time a menu theme is loaded (the player
+     * picks another one, or resources reload), after LDIC's own HUDs under the "Theme" style have
+     * taken the new colours; read {@link #themeColours} in it. Adding the same listener again
+     * does nothing. If it throws, LDIC logs it once and goes on. Safe to call from any thread.
+     * Since API version 3.
+     */
+    public void addThemeListener(Runnable listener) {
+        Objects.requireNonNull(listener, "listener");
+        themeListeners.add(listener);
+    }
+
+    /** Removes a listener added with {@link #addThemeListener}; returns whether it was there. */
+    public boolean removeThemeListener(Runnable listener) {
+        return themeListeners.remove(listener);
     }
 
     /** Every reservation by id, in the order they were first made. Unmodifiable. */

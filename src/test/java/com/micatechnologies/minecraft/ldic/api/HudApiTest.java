@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.micatechnologies.minecraft.ldic.client.hud.HudAvoidance;
 import com.micatechnologies.minecraft.ldic.client.hud.HudPlacement;
+import com.micatechnologies.minecraft.ldic.client.hud.HudThemeListeners;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -72,7 +73,7 @@ class HudApiTest {
     @Test
     void placingAHudAnswersItsOffsetFromTheNextFrame() {
         HudPlacement placement = new HudPlacement();
-        HudRegistry r = new HudRegistry(placement);
+        HudRegistry r = new HudRegistry(placement, new HudThemeListeners());
         List<HudAvoidance.Box> map = Collections.singletonList(new HudAvoidance.Box(380, 170, 96, 96));
         placement.update(0, 480, 270, map);
         assertSame(HudOffset.NONE, r.place("m:hud", 400, 200, 60, 10));
@@ -86,6 +87,40 @@ class HudApiTest {
     }
 
     @Test
+    void themeListenersRunInOrderAndOneThatThrowsIsReportedOnce() {
+        HudThemeListeners listeners = new HudThemeListeners();
+        HudRegistry r = new HudRegistry(new HudPlacement(), listeners);
+        List<String> calls = new ArrayList<>();
+        List<Runnable> errors = new ArrayList<>();
+        Runnable a = () -> calls.add("a");
+        Runnable bad = () -> {
+            throw new IllegalStateException("boom");
+        };
+        Runnable b = () -> calls.add("b");
+        r.addThemeListener(a);
+        r.addThemeListener(bad);
+        r.addThemeListener(b);
+        r.addThemeListener(a);
+        listeners.fire((l, t) -> errors.add(l));
+        listeners.fire((l, t) -> errors.add(l));
+        assertEquals(Arrays.asList("a", "b", "a", "b"), calls);
+        assertEquals(Collections.singletonList(bad), errors);
+        assertTrue(r.removeThemeListener(a));
+        assertFalse(r.removeThemeListener(a));
+        calls.clear();
+        listeners.fire((l, t) -> errors.add(l));
+        assertEquals(Collections.singletonList("b"), calls);
+        assertThrows(NullPointerException.class, () -> r.addThemeListener(null));
+    }
+
+    @Test
+    void themeColoursAreValues() {
+        assertEquals(new HudColours(1, 2, 3), new HudColours(1, 2, 3));
+        assertNotEquals(new HudColours(1, 2, 3), new HudColours(1, 2, 4));
+        assertEquals(0xA0101418, new HudColours(0xA0101418, 0, 0).background());
+    }
+
+    @Test
     void theVersionIsReadAtRunTimeNotInlined() throws ReflectiveOperationException {
         assertEquals(3, LdicApi.API_VERSION);
         // A compile-time constant would be copied into callers, which then could not tell an
@@ -94,5 +129,7 @@ class HudApiTest {
         assertEquals(3, f.getInt(null));
         LdicApi.class.getMethod("hud");
         HudRegistry.class.getMethod("place", String.class, float.class, float.class, float.class, float.class);
+        HudRegistry.class.getMethod("themeColours");
+        HudRegistry.class.getMethod("addThemeListener", Runnable.class);
     }
 }

@@ -9,8 +9,9 @@ import com.micatechnologies.minecraft.ldic.client.menu.MenuManager;
  * {@code hud_accent} constants, each falling back to a dark panel, light text and the theme's
  * {@code accent}. Used by the "Theme" style preset and the visual HUDs.
  *
- * <p>SUM reads {@link #colours} by reflection, so its own HUDs match under the same preset; keep
- * that method's name and shape.</p>
+ * <p>SUM releases from before API version 3 read {@link #colours} by reflection, so their HUDs
+ * match under the same preset; keep that method's name and shape. Mods now use
+ * {@code LdicApi.hud().themeColours()}.</p>
  */
 public final class HudThemeColours {
 
