@@ -65,7 +65,9 @@ All styles are compact (0.4 to 0.6 of OneConfig's default size). **Visual Compac
 for the visual HUDs: compass top-centre, vitals top-left, frame time and effects top-right, gear
 bottom-left.
 
-**Alto Compact** is the layout a new install starts with (with the Realistic Game HUD style). It
+**Alto Compact** is the layout a new install starts with (with the Realistic Game HUD style). When
+SUM is already installed, LDIC's first boot starts on the style and layout SUM is on instead, so
+both mods' HUDs share one layout. It
 shows everything **Explorer 2 (SUM)** does in a few tight groups, with related values side by
 side, and keeps the middle of the screen and the lower-right corner (where a minimap usually sits)
 clear:

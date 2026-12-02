@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
+import com.micatechnologies.minecraft.ldic.client.hud.presets.HudLayouts;
 import com.google.gson.JsonParser;
 import java.util.Arrays;
 import java.util.List;
@@ -37,5 +38,23 @@ class SumMigrationTest {
         assertNull(SumMigration.hudSettings(json("{\"stylePresetIndex\": 8, \"layoutPresetIndex\": 2}"),
                 HUDS, PRESETS));
         assertNull(SumMigration.hudSettings(json("{}"), HUDS, PRESETS));
+    }
+
+    @Test
+    void aFirstBootStartsOnSumsPresetsAndOnTheDefaultsWithoutThem() {
+        int alto = HudLayouts.indexOf(HudLayouts.FRESH_INSTALL);
+        int explorer2 = HudLayouts.indexOf("Explorer 2 (SUM)");
+        JsonObject saved = json("{\"stylePresetIndex\": 8, \"layoutPresetIndex\": " + explorer2 + "}");
+        assertEquals(explorer2, SumMigration.presetIndex(saved, "layoutPresetIndex", 19, alto));
+        assertEquals(8, SumMigration.presetIndex(saved, "stylePresetIndex", 11, 6));
+        // sum.json without the index: SUM is on its own default, Alto Compact now.
+        assertEquals(alto, SumMigration.presetIndex(json("{\"stylePresetIndex\": 8}"), "layoutPresetIndex", 19, alto));
+        // No sum.json (a fresh install).
+        assertEquals(alto, SumMigration.presetIndex(null, "layoutPresetIndex", 19, alto));
+        // Out of range, fractional or not a number: the default.
+        for (String bad : new String[] {"19", "-1", "2.5", "\"15\"", "null", "[]"}) {
+            assertEquals(alto, SumMigration.presetIndex(json("{\"layoutPresetIndex\": " + bad + "}"),
+                    "layoutPresetIndex", 19, alto), bad);
+        }
     }
 }

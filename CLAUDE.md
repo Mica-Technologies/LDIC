@@ -73,7 +73,8 @@ For other mods (`api`, the only supported surface; no LDIC internals in its sign
   wrap `HudThemeColours.colours()` (keep its name: older SUM reflects into it) and
   `HudThemeListeners.SHARED`, fired from `OneConfigSupport.themeChanged` after LDIC's own re-apply.
   The first-boot copy from SUM's `sum.json` (`SumMigration`) needs at least one `@HUD` key;
-  preset indices alone migrate nothing, so the default presets apply.
+  preset indices alone migrate no HUD settings, and LDIC then applies the style and layout SUM
+  is on (`SumMigration.presetIndex`; LDIC's defaults when `sum.json` lacks them or is absent).
 - `LdicApi.API_VERSION` is set by a method call on purpose (not a compile-time constant, so a
   caller reads the installed LDIC's value); raise it in `version()` when the API gains something.
 

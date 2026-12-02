@@ -318,10 +318,17 @@ public class LdicOneConfig extends Config {
         INSTANCE = this;
         // Only observable before initialize(), which writes a file when there is none.
         boolean firstBoot = !ConfigUtils.getProfileFile(configFile).exists();
-        boolean migrated = firstBoot && migrateFromSum();
+        JsonObject sum = firstBoot ? readSumJson() : null;
+        boolean migrated = sum != null && migrateFromSum(sum);
         initialize();
         if (firstBoot && !migrated) {
-            // Fresh install, no SUM layout to keep: the pack-standard presets.
+            // No LDIC HUDs to keep. With SUM installed, start on the presets SUM is on, so both
+            // mods' HUDs sit in one layout (SUM without a saved index is on the defaults, as LDIC
+            // is); a fresh install gets the pack-standard presets.
+            stylePresetIndex = SumMigration.presetIndex(sum, "stylePresetIndex",
+                    HudPresets.STYLE_NAMES.length, stylePresetIndex);
+            layoutPresetIndex = SumMigration.presetIndex(sum, "layoutPresetIndex",
+                    HudPresets.LAYOUT_NAMES.length, layoutPresetIndex);
             HudPresets.applyStyle(stylePresetIndex, this);
             HudPresets.applyLayout(layoutPresetIndex, this);
         }
@@ -367,23 +374,15 @@ public class LdicOneConfig extends Config {
      * Copies this page's HUDs (and the selected presets) from SUM's {@code sum.json}, where they
      * lived before, into a new {@code ldic.json}; true when there was something to copy.
      */
-    private boolean migrateFromSum() {
-        File sum = ConfigUtils.getProfileFile("sum.json");
-        if (!sum.isFile()) {
-            return false;
-        }
+    private boolean migrateFromSum(JsonObject sum) {
         try {
-            JsonElement root = Json.parse(new String(Files.readAllBytes(sum.toPath()), StandardCharsets.UTF_8));
-            if (!root.isJsonObject()) {
-                return false;
-            }
             List<String> hudKeys = new ArrayList<>();
             for (Field f : LdicOneConfig.class.getDeclaredFields()) {
                 if (f.isAnnotationPresent(HUD.class)) {
                     hudKeys.add(f.getName());
                 }
             }
-            JsonObject to = SumMigration.hudSettings(root.getAsJsonObject(), hudKeys,
+            JsonObject to = SumMigration.hudSettings(sum, hudKeys,
                     Arrays.asList("stylePresetIndex", "layoutPresetIndex"));
             if (to == null) {
                 return false;
@@ -394,8 +393,23 @@ public class LdicOneConfig extends Config {
             Ldic.LOGGER.info("LDIC: moved {} HUD settings from SUM's sum.json to ldic.json", to.size());
             return true;
         } catch (IOException | RuntimeException e) {
-            Ldic.LOGGER.warn("LDIC: could not read SUM's HUD settings from {}; starting with the default HUD layout", sum, e);
+            Ldic.LOGGER.warn("LDIC: could not move SUM's HUD settings to ldic.json; starting with SUM's HUD presets", e);
             return false;
+        }
+    }
+
+    /** SUM's {@code sum.json} as an object, or null when there is none or it can't be read. */
+    private static JsonObject readSumJson() {
+        File sum = ConfigUtils.getProfileFile("sum.json");
+        if (!sum.isFile()) {
+            return null;
+        }
+        try {
+            JsonElement root = Json.parse(new String(Files.readAllBytes(sum.toPath()), StandardCharsets.UTF_8));
+            return root.isJsonObject() ? root.getAsJsonObject() : null;
+        } catch (IOException | RuntimeException e) {
+            Ldic.LOGGER.warn("LDIC: could not read SUM's settings from {}; starting with the default HUD layout", sum, e);
+            return null;
         }
     }
 
