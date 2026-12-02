@@ -54,6 +54,7 @@ import com.micatechnologies.minecraft.ldic.client.hud.elements.TpsHud;
 import com.micatechnologies.minecraft.ldic.client.hud.elements.VitalsHud;
 import com.micatechnologies.minecraft.ldic.client.hud.elements.XpHud;
 import com.micatechnologies.minecraft.ldic.client.hud.elements.YawHud;
+import com.micatechnologies.minecraft.ldic.client.hud.presets.HudLayouts;
 import com.micatechnologies.minecraft.ldic.client.hud.presets.HudPresets;
 import com.micatechnologies.minecraft.ldic.theme.Json;
 import java.io.File;
@@ -300,9 +301,10 @@ public class LdicOneConfig extends Config {
                 "Off (All Hidden)", "Vanilla+", "Survival Essentials", "Speedrunner",
                 "PvP Focus", "Builder", "Explorer", "Performance Watcher", "Time Tracker",
                 "Minimal Top", "Server Op", "Urban Builder", "City Explorer", "Architect",
-                "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro", "Visual Compact"
+                "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro", "Visual Compact",
+                "Alto Compact"
             })
-    public int layoutPresetIndex = HudPresets.layoutIndexOf("Explorer 2 (SUM)");
+    public int layoutPresetIndex = HudPresets.layoutIndexOf(HudLayouts.FRESH_INSTALL);
 
     @Button(name = "Apply Layout", text = "Apply", category = "HUD Presets", subcategory = "Layout")
     public void applyLayoutPreset() {

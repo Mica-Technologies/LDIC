@@ -65,6 +65,22 @@ All styles are compact (0.4 to 0.6 of OneConfig's default size). **Visual Compac
 for the visual HUDs: compass top-centre, vitals top-left, frame time and effects top-right, gear
 bottom-left.
 
+**Alto Compact** is the layout a new install starts with (with the Realistic Game HUD style). It
+shows everything **Explorer 2 (SUM)** does in a few tight groups, with related values side by
+side, and keeps the middle of the screen and the lower-right corner (where a minimap usually sits)
+clear:
+
+| Where | What |
+| --- | --- |
+| Top left | Health, food and XP on one row; tool and effects; plot (SUM) |
+| Top centre | Coordinates, facing |
+| Top right | Wallet and bank; phone, jobs and loyalty; pocket; favourites (all SUM); FPS, TPS and frame time; ping and memory |
+| Bottom left | Clock, day and session time on one row; speed and biome; now playing (SUM) |
+
+The top-right group starts a little below the top edge, leaving room for a one-line notice there
+(such as a map mod's target). A player who already has a layout keeps it; pick Alto Compact from
+the list to switch.
+
 ## Theme colours
 
 A menu theme can set the HUD's colours with three [constants](../themes/theme-files.md):

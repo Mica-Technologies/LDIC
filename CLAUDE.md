@@ -115,7 +115,11 @@ Minecraft-facing (`client`):
   `LdicOneConfig` mirrors the hotbar/inventory settings to and from `LdicSettings`, owns the HUD
   elements moved from SUM (`hud.elements`, field names kept so `migrateFromSum` can copy a
   player's `sum.json` entries) and the presets (`hud.presets`; SUM has a copy for its own HUDs:
-  keep names, order and positions in step, and both leave room for the other mod's rows).
+  keep names, order and positions in step, and both leave room for the other mod's rows). The
+  layout list is the pure `HudLayouts` (append only: OneConfig saves the index) and placement is
+  the pure `LayoutPlanner` (rows may hold HUDs side by side, with width budgets measured by
+  `HudText`, the vanilla font's widths); `HudLayoutsTest` checks Alto Compact (the fresh-install
+  layout) for overlaps in GUI pixels.
   OneConfig's own GUI polls the real mouse, so MCMCP cannot click inside it.
 - `menu.InventoryTheme`: the menu theme's `inventory`/`crafting`/`container`/`creative` screens drawn
   in place of an inventory's background and labels (the screen keeps all its logic), at one layout
