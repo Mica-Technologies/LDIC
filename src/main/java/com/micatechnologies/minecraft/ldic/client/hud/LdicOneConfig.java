@@ -62,6 +62,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * LDIC's OneConfig page: the hotbar and inventory settings, and the HUD elements (Decision 16:
@@ -372,16 +375,15 @@ public class LdicOneConfig extends Config {
             if (!root.isJsonObject()) {
                 return false;
             }
-            JsonObject from = root.getAsJsonObject();
-            JsonObject to = new JsonObject();
+            List<String> hudKeys = new ArrayList<>();
             for (Field f : LdicOneConfig.class.getDeclaredFields()) {
-                boolean wanted = f.isAnnotationPresent(HUD.class)
-                        || f.getName().equals("stylePresetIndex") || f.getName().equals("layoutPresetIndex");
-                if (wanted && from.has(f.getName())) {
-                    to.add(f.getName(), from.get(f.getName()));
+                if (f.isAnnotationPresent(HUD.class)) {
+                    hudKeys.add(f.getName());
                 }
             }
-            if (to.size() == 0) {
+            JsonObject to = SumMigration.hudSettings(root.getAsJsonObject(), hudKeys,
+                    Arrays.asList("stylePresetIndex", "layoutPresetIndex"));
+            if (to == null) {
                 return false;
             }
             File target = ConfigUtils.getProfileFile(configFile);
