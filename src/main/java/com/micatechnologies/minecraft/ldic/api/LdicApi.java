@@ -23,7 +23,8 @@ public final class LdicApi {
 
     /**
      * Raised when something is added to the API, so a mod can check it at run time before using
-     * a newer part: 1 = {@link #menus()}, 2 = {@link #hud()}.
+     * a newer part: 1 = {@link #menus()}, 2 = {@link #hud()}, 3 = {@link HudRegistry#place}
+     * (other mods' HUDs placed together with LDIC's).
      *
      * <p>Up to version 1 this was a compile-time constant, which the compiler copies into the
      * calling mod: a mod built against version 1 always reads 1. From version 2 on it is set
@@ -40,7 +41,7 @@ public final class LdicApi {
 
     /** A method call, so that {@link #API_VERSION} is not a constant the compiler inlines. */
     private static int version() {
-        return 2;
+        return 3;
     }
 
     /** Entries on the title screen, the pause menu and the options screen. */
@@ -48,7 +49,10 @@ public final class LdicApi {
         return MENUS;
     }
 
-    /** Areas of the in-game HUD that LDIC's HUD elements keep out of. Since API version 2. */
+    /**
+     * Areas of the in-game HUD that LDIC's HUD elements keep out of. Since API version 2; other
+     * mods' HUDs take part in the placement since version 3 ({@link HudRegistry#place}).
+     */
     public static HudRegistry hud() {
         return HUD;
     }

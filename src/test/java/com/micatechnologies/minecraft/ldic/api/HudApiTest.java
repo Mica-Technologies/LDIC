@@ -8,9 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.micatechnologies.minecraft.ldic.client.hud.HudAvoidance;
+import com.micatechnologies.minecraft.ldic.client.hud.HudPlacement;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -66,12 +70,29 @@ class HudApiTest {
     }
 
     @Test
+    void placingAHudAnswersItsOffsetFromTheNextFrame() {
+        HudPlacement placement = new HudPlacement();
+        HudRegistry r = new HudRegistry(placement);
+        List<HudAvoidance.Box> map = Collections.singletonList(new HudAvoidance.Box(380, 170, 96, 96));
+        placement.update(0, 480, 270, map);
+        assertSame(HudOffset.NONE, r.place("m:hud", 400, 200, 60, 10));
+        placement.update(16, 480, 270, map);
+        HudOffset o = r.place("m:hud", 400, 200, 60, 10);
+        assertFalse(o.isNone());
+        assertEquals(0, o.x());
+        assertEquals(-40, o.y());
+        assertThrows(IllegalArgumentException.class, () -> r.place("", 0, 0, 1, 1));
+        assertThrows(NullPointerException.class, () -> r.place(null, 0, 0, 1, 1));
+    }
+
+    @Test
     void theVersionIsReadAtRunTimeNotInlined() throws ReflectiveOperationException {
-        assertEquals(2, LdicApi.API_VERSION);
+        assertEquals(3, LdicApi.API_VERSION);
         // A compile-time constant would be copied into callers, which then could not tell an
         // older LDIC from a newer one. A field set by a method call is read from LDIC itself.
         Field f = LdicApi.class.getField("API_VERSION");
-        assertEquals(2, f.getInt(null));
+        assertEquals(3, f.getInt(null));
         LdicApi.class.getMethod("hud");
+        HudRegistry.class.getMethod("place", String.class, float.class, float.class, float.class, float.class);
     }
 }
