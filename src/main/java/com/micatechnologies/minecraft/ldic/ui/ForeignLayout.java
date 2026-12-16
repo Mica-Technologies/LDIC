@@ -39,9 +39,11 @@ public final class ForeignLayout {
      * @param align   start, center or end, along the layout's axis
      * @param spacing space between two buttons
      * @param sw      the screen's width and height
+     * @param contain a column that is taller than the area (a panel the theme draws around it)
+     *                becomes two columns inside it
      */
     public static Box[] place(int[] widths, int[] heights, double ax, double ay, double aw, double ah,
-            boolean row, String align, double spacing, int sw, int sh) {
+            boolean row, String align, double spacing, int sw, int sh, boolean contain) {
         int n = widths.length;
         Box[] out = new Box[n];
         if (n == 0) {
@@ -50,7 +52,7 @@ public final class ForeignLayout {
         if (row) {
             placeRow(out, widths, heights, ax, ay, aw, ah, align, spacing, sw, sh);
         } else {
-            placeColumn(out, widths, heights, ax, ay, aw, ah, align, spacing, sw, sh);
+            placeColumn(out, widths, heights, ax, ay, aw, ah, align, spacing, sw, sh, contain);
         }
         return out;
     }
@@ -64,7 +66,7 @@ public final class ForeignLayout {
     }
 
     private static void placeColumn(Box[] out, int[] widths, int[] heights, double ax, double ay, double aw, double ah,
-            String align, double spacing, int sw, int sh) {
+            String align, double spacing, int sw, int sh, boolean contain) {
         int n = widths.length;
         double total = -spacing;
         int maxH = 0;
@@ -76,12 +78,13 @@ public final class ForeignLayout {
         }
         int half = (int) Math.floor((aw - spacing) / 2);
         double pairs = (n + 1) / 2 * (maxH + spacing) - spacing;
-        if (ay + total > sh && n > 1 && half >= MIN_HALF && ay >= 0 && ay + pairs <= sh && ax >= 0 && ax + aw <= sw) {
+        if ((ay + total > sh || contain && total > ah + 0.5) && n > 1 && half >= MIN_HALF && ay >= 0 && ay + pairs <= sh && ax >= 0 && ax + aw <= sw) {
             // More buttons than fit between the area's top and the bottom of the screen (several
             // mods' settings buttons, plus entries, in a small window): two narrower columns
-            // inside the area.
+            // inside the area. A button narrower than its column (an icon) keeps its width.
             for (int i = 0; i < n; i++) {
-                out[i] = new Box((int) Math.floor(ax + (i % 2) * (half + spacing)), (int) Math.floor(ay + (i / 2) * (maxH + spacing)), half);
+                out[i] = new Box((int) Math.floor(ax + (i % 2) * (half + spacing)), (int) Math.floor(ay + (i / 2) * (maxH + spacing)),
+                        Math.min(widths[i], half));
             }
             return;
         }

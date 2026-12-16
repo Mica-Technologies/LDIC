@@ -151,7 +151,13 @@ the mod put them. Without this element they also stay where the mod put them, an
 The box is where they start, not a limit. A column or row too long for the box runs past it, moved
 back onto the screen as a whole, and one too long for the screen wraps into more columns or rows,
 so each button stays fully on screen and none covers another for as long as the screen has room
-for them all.
+for them all. Where the theme draws a panel around the box, add `"contain": true`: a column
+taller than the box then becomes two narrower columns inside it.
+
+Where the theme lines them up, a mod's plain text button is drawn in LDIC's flat look (a
+translucent box with the theme's `accent` down its left edge) in place of the resource pack's
+button. A button with drawing of its own (an icon, a slider) keeps it. `"restyle": false` leaves
+every button as its mod draws it.
 
 To put your own button over a specific mod button, give it `"wrap": "<id or class name>"`. The mod's
 button is hidden, and clicking yours clicks it, firing the mod's event handlers exactly once. The

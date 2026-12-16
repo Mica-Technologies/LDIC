@@ -216,9 +216,15 @@ final class ThemeScreenDriver {
         GlStateManager.popMatrix();
         Gfx.endUi();
 
-        layoutForeign(ui);
+        // Where the theme lays other mods' buttons out, their plain text buttons take LDIC's
+        // flat look in place of the resource pack's button, which never matches a theme.
+        boolean restyle = layoutForeign(ui);
         for (GuiButton b : host.buttons()) {
-            b.drawButton(mc, mouseX, mouseY, partialTicks);
+            if (restyle && FlatButton.plain(b)) {
+                FlatButton.draw(mc, b, mouseX, mouseY);
+            } else {
+                b.drawButton(mc, mouseX, mouseY, partialTicks);
+            }
         }
         host.drawExtras();
         String tip = tree.tooltip();
@@ -242,16 +248,19 @@ final class ThemeScreenDriver {
         }
     }
 
-    /** Moves other mods' visible buttons into the theme's foreign_buttons area, if it has one. */
-    private void layoutForeign(double ui) {
+    /**
+     * Moves other mods' visible buttons into the theme's foreign_buttons area, if it has one.
+     * Returns whether the theme placed them and wants the plain ones drawn in LDIC's flat look.
+     */
+    private boolean layoutForeign(double ui) {
         double[] area = renderer.foreignArea;
         if (area == null || renderer.foreignNode == null) {
-            return;
+            return false;
         }
         ElementDef d = renderer.foreignNode.def;
         String layout = d.statik("layout", "column");
         if (layout.equals("keep")) {
-            return;
+            return false;
         }
         List<GuiButton> shown = new ArrayList<>();
         for (GuiButton b : host.buttons()) {
@@ -268,13 +277,15 @@ final class ThemeScreenDriver {
         // Every button on screen and none on top of another, however many the mods add.
         GuiScreen gui = host.gui();
         ForeignLayout.Box[] boxes = ForeignLayout.place(widths, heights, area[0] * ui, area[1] * ui, area[2] * ui, area[3] * ui,
-                layout.equals("row"), d.statik("align", "start"), d.num("spacing", 4) * ui, gui.width, gui.height);
+                layout.equals("row"), d.statik("align", "start"), d.num("spacing", 4) * ui, gui.width, gui.height,
+                Boolean.parseBoolean(d.statik("contain", "false")));
         for (int i = 0; i < boxes.length; i++) {
             GuiButton b = shown.get(i);
             b.x = boxes[i].x;
             b.y = boxes[i].y;
             b.width = boxes[i].width;
         }
+        return Boolean.parseBoolean(d.statik("restyle", "true"));
     }
 
     /**

@@ -118,6 +118,9 @@ public final class ScreenSkins {
         for (String page : new String[] { "Quality", "Detail", "Performance", "Animation", "Other" }) {
             NAMED_SKINS.put("net.optifine.gui.Gui" + page + "SettingsOF", "options_video_more");
         }
+        // MoreSoundConfig puts its own subclass in place of the sound screen: the same sliders,
+        // plus an output device button.
+        NAMED_SKINS.put("ichttt.mods.moresoundconfig.gui.GuiSound", "options_sounds");
         SKINS.put(GuiScreenResourcePacks.class, "packs");
         SKINS.put(GuiScreenAdvancements.class, "advancement_tree");
         SKINS.put(GuiStats.class, "player_stats");
@@ -599,7 +602,7 @@ public final class ScreenSkins {
             Map<String, String> text = new HashMap<>();
             Map<String, Boolean> flags = new HashMap<>();
             Function<GuiScreen, Map<String, Object>> extras = ForgeConfigSkins.handles(gui) ? ForgeConfigSkins::extras
-                    : NAMED_SKINS.containsKey(gui.getClass().getName()) ? ScreenSkins::titleExtras : EXTRAS.get(gui.getClass());
+                    : "options_video_more".equals(NAMED_SKINS.get(gui.getClass().getName())) ? ScreenSkins::titleExtras : EXTRAS.get(gui.getClass());
             if (extras != null) {
                 for (Map.Entry<String, Object> e : extras.apply(gui).entrySet()) {
                     if (e.getValue() instanceof Boolean) {

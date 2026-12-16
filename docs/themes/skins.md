@@ -29,7 +29,7 @@ A vanilla button a skin does not place is not lost: it appears in the theme's
 | `death` | You Died | 0 Respawn (or Spectate), 1 Title Screen | |
 | `disconnected` | Disconnected | 0 Back | |
 | `confirm` | Confirmations (delete world, delete server, ...) | 0 Yes, 1 No | |
-| `options_sounds` | Music & Sounds | 200 Done; the volume sliders and subtitles (grid) | |
+| `options_sounds` | Music & Sounds | 200 Done; the volume sliders and subtitles (grid) | Also MoreSoundConfig's screen, whose output device button (300) joins the grid |
 | `options_chat` | Chat Settings | 200 Done; the chat options (grid) | |
 | `options_skin` | Skin Customization | 200 Done; the skin parts and main hand (grid) | |
 | `options_language` | Language | 6 Done, 100 Force Unicode Font | list 0 languages |

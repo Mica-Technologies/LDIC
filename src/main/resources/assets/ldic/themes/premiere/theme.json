@@ -110,7 +110,7 @@
           { "id": "fullscreen", "type": "button", "style": "none", "x": "14 + (pw - 28) / 2", "y": 110, "width": "(pw - 28) / 2", "height": 18,
             "font": "ui", "size": 9, "shadow": false, "text_colour": "#D0FFFFFF", "hover_text_colour": "accent",
             "text": "{option_text('USE_FULLSCREEN')}", "visible": "!in_world", "action": { "type": "option", "name": "USE_FULLSCREEN" } },
-          { "id": "options_mod_buttons", "type": "foreign_buttons", "layout": "column", "align": "center",
+          { "id": "options_mod_buttons", "type": "foreign_buttons", "layout": "column", "align": "center", "contain": true,
             "x": 14, "y": 138, "width": "pw - 28", "height": 50 }
         ] },
 
@@ -689,7 +689,7 @@
           { "id": "options_sounds_title", "type": "text", "font": "ui_bold", "size": 22, "colour": "#FFFFFF", "shadow": false,
             "text": "{translate('options.sounds.title')}" },
           { "id": "options_sounds_rule", "type": "rect", "colour": "accent", "y": 30, "width": 48, "height": 2 },
-          { "id": "options_sounds_grid", "type": "vanilla_grid", "exclude": "200", "style": "flat", "radius": 0, "colour": "#30FFFFFF", "hover_colour": "#50FFFFFF", "disabled_colour": "#10FFFFFF", "font": "ui", "size": 10, "shadow": false, "text_colour": "#F0FFFFFF", "hover_text_colour": "#FFFFFF", "disabled_text_colour": "#60FFFFFF", "slider_colour": "accent", "columns": 2, "row_height": 20, "gap": 5,
+          { "id": "options_sounds_grid", "type": "vanilla_grid", "exclude": "200", "fit": true, "style": "flat", "radius": 0, "colour": "#30FFFFFF", "hover_colour": "#50FFFFFF", "disabled_colour": "#10FFFFFF", "font": "ui", "size": 10, "shadow": false, "text_colour": "#F0FFFFFF", "hover_text_colour": "#FFFFFF", "disabled_text_colour": "#60FFFFFF", "slider_colour": "accent", "columns": 2, "row_height": 20, "gap": 5,
             "y": 44, "width": "pw", "height": "ph - 80" },
           { "id": "options_sounds_done", "type": "vanilla_button", "button": "200", "style": "flat", "radius": 0, "colour": "accent", "hover_colour": "#FFFFFFFF", "disabled_colour": "#30FFFFFF", "font": "ui_bold", "size": 11, "shadow": false, "text_colour": "#FF0A0E14", "hover_text_colour": "#FF0A0E14", "disabled_text_colour": "#80FFFFFF", "anchor": "bottom", "width": "pw / 2", "height": 24 }
         ] }

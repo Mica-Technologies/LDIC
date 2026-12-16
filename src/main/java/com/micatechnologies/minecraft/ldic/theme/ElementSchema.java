@@ -283,7 +283,9 @@ public final class ElementSchema {
         type("foreign_buttons",
                 new Prop("layout", Kind.ENUM, "column", "keep", "row", "column"),
                 new Prop("spacing", Kind.NUMBER, 4),
-                new Prop("align", Kind.ENUM, "start", "start", "center", "end"));
+                new Prop("align", Kind.ENUM, "start", "start", "center", "end"),
+                new Prop("contain", Kind.FLAG, false),
+                new Prop("restyle", Kind.FLAG, true));
     }
 
     private ElementSchema() {
