@@ -1012,7 +1012,27 @@
           { "id": "options_video_list_bg", "type": "rect", "colour": "#50000000", "radius": 3, "y": 40, "width": "pw", "height": "ph - 76" },
           { "id": "options_video_list", "type": "vanilla_list", "list": "0", "style_buttons": true, "style": "flat", "radius": 3, "colour": "#30FFFFFF", "hover_colour": "#50FFFFFF", "disabled_colour": "#10FFFFFF", "font": "ui", "size": 9, "shadow": false, "text_colour": "#F0FFFFFF", "hover_text_colour": "#FFFFFF", "disabled_text_colour": "#60FFFFFF", "slider_colour": "accent",
             "y": 42, "width": "pw", "height": "ph - 80" },
+          { "id": "options_video_grid", "type": "vanilla_grid", "exclude": "200", "if_no_list": true, "columns": 2, "row_height": 20, "gap": 4, "fit": true, "style": "flat", "radius": 3, "colour": "#30FFFFFF", "hover_colour": "#50FFFFFF", "disabled_colour": "#10FFFFFF", "font": "ui", "size": 9, "shadow": false, "text_colour": "#F0FFFFFF", "hover_text_colour": "#FFFFFF", "disabled_text_colour": "#60FFFFFF", "slider_colour": "accent",
+            "x": 6, "y": 46, "width": "pw - 12", "height": "ph - 88" },
           { "id": "options_video_done", "type": "vanilla_button", "button": "200", "style": "flat", "radius": 3, "colour": "accent", "hover_colour": "#FFFFFFFF", "disabled_colour": "#30FFFFFF", "font": "ui_bold", "size": 11, "shadow": false, "text_colour": "#FF0A0E14", "hover_text_colour": "#FF0A0E14", "disabled_text_colour": "#80FFFFFF", "anchor": "bottom", "width": "pw / 2", "height": 24 }
+        ] }
+      ]
+    },
+
+    "options_video_more": {
+      "elements": [
+        { "id": "options_video_more_background", "type": "include", "screen": "main", "ids": ["panorama", "shade_left"], "visible": "!in_world" },
+        { "id": "options_video_more_dim", "type": "rect", "colour": "#A0060A10", "visible": "!in_world" },
+        { "id": "options_video_more_world_dim", "type": "rect", "colour": "#90060A10", "visible": "in_world" },
+        { "id": "options_video_more_mod_buttons", "type": "foreign_buttons", "layout": "column", "align": "end", "anchor": "top_right", "x": -8, "y": 8, "width": 160, "height": 120 },
+        { "id": "options_video_more_panel", "type": "group", "anchor": "center", "width": "min(460, screen_width - 40)", "height": "screen_height - 30", "children": [
+          { "id": "options_video_more_title", "type": "text", "font": "ui_bold", "size": 22, "colour": "#FFFFFF", "shadow": false,
+            "text": "{screen_text('title')}" },
+          { "id": "options_video_more_rule", "type": "rect", "colour": "accent", "y": 30, "width": 48, "height": 2 },
+          { "id": "options_video_more_list_bg", "type": "rect", "colour": "#50000000", "radius": 3, "y": 40, "width": "pw", "height": "ph - 76" },
+          { "id": "options_video_more_grid", "type": "vanilla_grid", "exclude": "200", "columns": 2, "row_height": 20, "gap": 4, "fit": true, "style": "flat", "radius": 3, "colour": "#30FFFFFF", "hover_colour": "#50FFFFFF", "disabled_colour": "#10FFFFFF", "font": "ui", "size": 9, "shadow": false, "text_colour": "#F0FFFFFF", "hover_text_colour": "#FFFFFF", "disabled_text_colour": "#60FFFFFF", "slider_colour": "accent",
+            "x": 6, "y": 46, "width": "pw - 12", "height": "ph - 88" },
+          { "id": "options_video_more_done", "type": "vanilla_button", "button": "200", "style": "flat", "radius": 3, "colour": "accent", "hover_colour": "#FFFFFFFF", "disabled_colour": "#30FFFFFF", "font": "ui_bold", "size": 11, "shadow": false, "text_colour": "#FF0A0E14", "hover_text_colour": "#FF0A0E14", "disabled_text_colour": "#80FFFFFF", "anchor": "bottom", "width": "pw / 2", "height": 24 }
         ] }
       ]
     },

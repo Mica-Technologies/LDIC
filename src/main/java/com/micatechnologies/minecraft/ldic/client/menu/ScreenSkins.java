@@ -92,6 +92,11 @@ public final class ScreenSkins {
 
     /** Vanilla screen class (exactly; subclasses are other mods' screens) to theme screen id. */
     private static final Map<Class<?>, String> SKINS = new LinkedHashMap<>();
+    /**
+     * Screens of mods that are not on the class path, by class name: OptiFine's option screens,
+     * opened from its Video Settings.
+     */
+    private static final Map<String, String> NAMED_SKINS = new HashMap<>();
     /** Strings and flags particular to a screen, for {@code screen_text} / {@code screen_flag}. */
     private static final Map<Class<?>, Function<GuiScreen, Map<String, Object>>> EXTRAS = new HashMap<>();
 
@@ -110,6 +115,9 @@ public final class ScreenSkins {
         SKINS.put(GuiLanguage.class, "options_language");
         SKINS.put(GuiVideoSettings.class, "options_video");
         SKINS.put(GuiControls.class, "options_controls");
+        for (String page : new String[] { "Quality", "Detail", "Performance", "Animation", "Other" }) {
+            NAMED_SKINS.put("net.optifine.gui.Gui" + page + "SettingsOF", "options_video_more");
+        }
         SKINS.put(GuiScreenResourcePacks.class, "packs");
         SKINS.put(GuiScreenAdvancements.class, "advancement_tree");
         SKINS.put(GuiStats.class, "player_stats");
@@ -197,6 +205,8 @@ public final class ScreenSkins {
         final List<GuiSlot> lists = new ArrayList<>();
         /** A vanilla_grid takes every vanilla button not placed or excluded. */
         boolean grid;
+        /** The grid is for a screen without a scrolling list (if_no_list): with one, it takes nothing. */
+        boolean gridIfNoList;
         /** A vanilla_screen element draws the screen's own content, with the vanilla buttons it leaves in place. */
         boolean vanillaScreen;
         final Set<Integer> gridExclude = new HashSet<>();
@@ -242,6 +252,7 @@ public final class ScreenSkins {
                     vanillaScreen = true;
                 } else if ("vanilla_grid".equals(d.type)) {
                     grid = true;
+                    gridIfNoList = Boolean.parseBoolean(d.statik("if_no_list", "false"));
                     for (String s : d.statik("exclude", "").split(",")) {
                         int id = id(s);
                         if (id != Integer.MIN_VALUE) {
@@ -257,9 +268,14 @@ public final class ScreenSkins {
             return ((AccessorGuiScreen) gui).ldic$getButtonList();
         }
 
+        /** Whether the grid takes buttons on this screen as it is now. */
+        boolean gridOn() {
+            return grid && !(gridIfNoList && !lists.isEmpty());
+        }
+
         /** Whether the theme draws this button (placed by id, or in a grid). */
         boolean claimed(GuiButton b) {
-            return isVanillaButton(b) && (placed.contains(b.id) || grid && !gridExclude.contains(b.id));
+            return isVanillaButton(b) && (placed.contains(b.id) || gridOn() && !gridExclude.contains(b.id));
         }
 
         double ui() {
@@ -349,14 +365,40 @@ public final class ScreenSkins {
             int columns = Math.max(1, (int) d.num("columns", 2));
             double rowH = d.num("row_height", 20);
             double gap = d.num("gap", 4);
+            List<GuiButton> shown = new ArrayList<>();
+            for (GuiButton b : buttonList()) {
+                if (gridOn() && b.visible && isVanillaButton(b) && !placed.contains(b.id) && !gridExclude.contains(b.id)) {
+                    shown.add(b);
+                }
+            }
+            if (Boolean.parseBoolean(d.statik("fit", "false")) && n.height > 0) {
+                // More rows than the box holds (OptiFine's two dozen animation switches): lower
+                // rows, so none runs under what the theme put below the grid.
+                int rows = 0;
+                int at = 0;
+                for (GuiButton b : shown) {
+                    boolean wide = columns > 1 && initialWidths.getOrDefault(b, b.width) > 200;
+                    if (wide && at > 0) {
+                        at = 0;
+                        rows++;
+                    }
+                    at = wide ? columns : at + 1;
+                    if (at >= columns) {
+                        at = 0;
+                        rows++;
+                    }
+                }
+                double need = (rows + (at > 0 ? 1 : 0)) * (rowH + gap) - gap;
+                if (need > n.height) {
+                    rowH *= n.height / need;
+                    gap *= n.height / need;
+                }
+            }
             double cellW = (n.width - gap * (columns - 1)) / columns;
             List<Cell> cells = new ArrayList<>();
             int col = 0;
             double y = n.y;
-            for (GuiButton b : buttonList()) {
-                if (!b.visible || !isVanillaButton(b) || placed.contains(b.id) || gridExclude.contains(b.id)) {
-                    continue;
-                }
+            for (GuiButton b : shown) {
                 boolean wide = columns > 1 && initialWidths.getOrDefault(b, b.width) > 200;
                 if (wide && col > 0) {
                     col = 0;
@@ -556,7 +598,8 @@ public final class ScreenSkins {
             }
             Map<String, String> text = new HashMap<>();
             Map<String, Boolean> flags = new HashMap<>();
-            Function<GuiScreen, Map<String, Object>> extras = ForgeConfigSkins.handles(gui) ? ForgeConfigSkins::extras : EXTRAS.get(gui.getClass());
+            Function<GuiScreen, Map<String, Object>> extras = ForgeConfigSkins.handles(gui) ? ForgeConfigSkins::extras
+                    : NAMED_SKINS.containsKey(gui.getClass().getName()) ? ScreenSkins::titleExtras : EXTRAS.get(gui.getClass());
             if (extras != null) {
                 for (Map.Entry<String, Object> e : extras.apply(gui).entrySet()) {
                     if (e.getValue() instanceof Boolean) {
@@ -577,6 +620,7 @@ public final class ScreenSkins {
             if (ForgeConfigSkins.handles(gui)) {
                 ForgeConfigSkins.afterDraw(gui, mouseX, mouseY, partialTicks);
             }
+            drawOptionTooltips(gui, buttonList(), mouseX, mouseY);
             if (gui instanceof GuiChat) {
                 // As vanilla's chat screen: the hover box of the chat text under the mouse.
                 ITextComponent hovered = mc.ingameGUI.getChatGUI().getChatComponent(Mouse.getX(), Mouse.getY());
@@ -587,10 +631,63 @@ public final class ScreenSkins {
         }
     }
 
-    /** Buttons of Minecraft's and Forge's config screens' own classes (the screens' buttons), not other mods'. */
+    /**
+     * Buttons of Minecraft's and Forge's config screens' own classes (the screens' buttons), not
+     * other mods'. OptiFine's count: it rewrites Video Settings with its own option buttons in
+     * place of vanilla's list, so there they are the screen's buttons.
+     */
     private static boolean isVanillaButton(GuiButton b) {
         String c = b.getClass().getName();
-        return c.startsWith("net.minecraft.") || c.startsWith("net.minecraftforge.fml.client.config.");
+        return c.startsWith("net.minecraft.") || c.startsWith("net.minecraftforge.fml.client.config.") || c.startsWith("net.optifine.");
+    }
+
+    /** The title an OptiFine option screen keeps in its {@code title} field, as {@code screen_text('title')}. */
+    private static Map<String, Object> titleExtras(GuiScreen gui) {
+        Map<String, Object> m = new HashMap<>();
+        try {
+            Field f = gui.getClass().getDeclaredField("title");
+            f.setAccessible(true);
+            Object title = f.get(gui);
+            m.put("title", title == null ? "" : title.toString());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            m.put("title", "");
+        }
+        return m;
+    }
+
+    /** A screen class's OptiFine tooltip manager field and its draw method; an empty array for a class without one. */
+    private static final Map<Class<?>, Object[]> TOOLTIPS = new HashMap<>();
+
+    /**
+     * OptiFine explains each option in a box it draws from the screen's drawScreen, which a skin
+     * replaces: ask its tooltip manager to draw it, for the button under the mouse.
+     */
+    private static void drawOptionTooltips(GuiScreen gui, List<GuiButton> buttons, int mouseX, int mouseY) {
+        Object[] found = TOOLTIPS.computeIfAbsent(gui.getClass(), c -> {
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getType().getName().equals("net.optifine.gui.TooltipManager") && !Modifier.isStatic(f.getModifiers())) {
+                    try {
+                        f.setAccessible(true);
+                        return new Object[] { f, f.getType().getMethod("drawTooltips", int.class, int.class, List.class) };
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        Ldic.LOGGER.warn("LDIC: OptiFine's option tooltips are not available on {}", c.getName(), e);
+                    }
+                }
+            }
+            return new Object[0];
+        });
+        if (found.length == 0) {
+            return;
+        }
+        try {
+            Object manager = ((Field) found[0]).get(gui);
+            if (manager != null) {
+                ((java.lang.reflect.Method) found[1]).invoke(manager, mouseX, mouseY, buttons);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Ldic.LOGGER.warn("LDIC: OptiFine's option tooltips failed on {}; not drawing them", gui.getClass().getName(), e);
+            TOOLTIPS.put(gui.getClass(), new Object[0]);
+        }
     }
 
     /** A button or field number from a theme; MIN_VALUE when it is not one. */
@@ -705,9 +802,15 @@ public final class ScreenSkins {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
         GuiScreen gui = event.getGui();
-        String screen = SKINS.containsKey(gui.getClass()) ? SKINS.get(gui.getClass()) : ForgeConfigSkins.screenFor(gui);
+        String screen = SKINS.containsKey(gui.getClass()) ? SKINS.get(gui.getClass())
+                : NAMED_SKINS.containsKey(gui.getClass().getName()) ? NAMED_SKINS.get(gui.getClass().getName()) : ForgeConfigSkins.screenFor(gui);
         ThemeDef theme = manager.theme();
         if (screen == null || theme == null || !manager.settings().menuEnabled || !manager.settings().skinsEnabled) {
+            return;
+        }
+        if (gui != Minecraft.getMinecraft().currentScreen) {
+            // A screen setting itself up again after it opened another one (OptiFine's option
+            // screens do, on Done): the skin belongs to the screen that is showing.
             return;
         }
         ScreenDef def = theme.screen(screen);

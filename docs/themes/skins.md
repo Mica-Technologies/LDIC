@@ -33,7 +33,8 @@ A vanilla button a skin does not place is not lost: it appears in the theme's
 | `options_chat` | Chat Settings | 200 Done; the chat options (grid) | |
 | `options_skin` | Skin Customization | 200 Done; the skin parts and main hand (grid) | |
 | `options_language` | Language | 6 Done, 100 Force Unicode Font | list 0 languages |
-| `options_video` | Video Settings | 200 Done | list 0 options |
+| `options_video` | Video Settings | 200 Done; with OptiFine, its options and category buttons (grid) | list 0 options (none with OptiFine) |
+| `options_video_more` | OptiFine's Quality, Details, Performance, Animations and Other screens | 200 Done; the options (grid) | |
 | `options_controls` | Controls | 200 Done, 201 Reset Keys; the mouse options (grid) | list 0 key bindings |
 | `packs` | Resource Packs | 1 Done, 2 Open Folder | list 0 available, list 1 selected |
 | `advancement_tree` | Advancements | none (add a theme `button` with `"action": "back"`); draw it with [advancement_map](elements.md#advancement_map) and [advancement_tabs](elements.md#advancement_tabs) | |
@@ -44,6 +45,15 @@ A vanilla button a skin does not place is not lost: it appears in the theme's
 | `forge_config_values` | Forge's list editor and value picker (opened from a list or choice setting) | 2000 Done, 2001 Reset to Default, 2002 Undo Changes | list 0 entries (use `gui_pixels`) |
 | `sign_edit` | Sign editing | 0 Done | none; the lines are values (below) |
 | `book` | Book and Quill, written books | 0 Done, 3 Sign, 5 Sign and Close, 4 Cancel; the page arrows stay in the book | none; draw the book with [vanilla_screen](elements.md#vanilla_screen) |
+
+**OptiFine** replaces Video Settings with a screen that has no list: every option is a button of
+the screen. A skin that should work with and without it has both a `vanilla_list` and a
+`vanilla_grid` with `if_no_list` in the same place, as the built-ins do; only one of them ever
+has anything to show.
+Its option screens share one skin, `options_video_more`, with the screen's name as
+`screen_text('title')`; a theme without that screen leaves them as OptiFine draws them. OptiFine's
+explanation of the option under the pointer still appears, drawn by OptiFine, and its Shaders
+screen is not skinned.
 
 Only the exact vanilla class is skinned: another mod's screen built on one of these stays as it is.
 Screens that can open in a world (death, LAN, settings) should cover the world lightly rather than

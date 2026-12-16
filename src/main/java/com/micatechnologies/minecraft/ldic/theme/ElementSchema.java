@@ -236,6 +236,8 @@ public final class ElementSchema {
         vanillaGrid.put("row_height", new Prop("row_height", Kind.NUMBER, 20));
         vanillaGrid.put("gap", new Prop("gap", Kind.NUMBER, 4));
         vanillaGrid.put("exclude", new Prop("exclude", Kind.STATIC, null));
+        vanillaGrid.put("fit", new Prop("fit", Kind.FLAG, false));
+        vanillaGrid.put("if_no_list", new Prop("if_no_list", Kind.FLAG, false));
         TYPES.put("vanilla_grid", vanillaGrid);
 
         // Skinned vanilla screens only. One of the screen's scrolling lists (by order, from 0),

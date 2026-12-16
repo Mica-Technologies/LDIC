@@ -148,6 +148,11 @@ inside this element's box (`spacing`, `align` `start`/`center`/`end`). With `kee
 the mod put them. Without this element they also stay where the mod put them, and the theme-level
 `"foreign_buttons": "hide"` hides them all.
 
+The box is where they start, not a limit. A column or row too long for the box runs past it, moved
+back onto the screen as a whole, and one too long for the screen wraps into more columns or rows,
+so each button stays fully on screen and none covers another for as long as the screen has room
+for them all.
+
 To put your own button over a specific mod button, give it `"wrap": "<id or class name>"`. The mod's
 button is hidden, and clicking yours clicks it, firing the mod's event handlers exactly once. The
 id or class shows in the log when a wrap target is not found.
@@ -185,6 +190,15 @@ its left, filled in `slider_colour` when ticked (leave room with `padding` and `
 `vanilla_button`, except the ids in `exclude` (comma-separated), in `columns` (2) of `row_height`
 (20) with `gap` (4); a button vanilla made wider than 200 px spans its row. Drawn with every
 [button](#button) property except `text`; sliders also draw their position in `slider_colour`.
+
+The rows start at the top of the box and go on past its height when there are many. With
+`fit: true`, rows and gaps are made lower instead when they would not fit in the box's `height`,
+for screens whose number of options the theme cannot know (OptiFine's).
+
+`if_no_list: true` makes the grid take buttons only on a screen that has no scrolling list. It is
+for a grid that stands in for a list another mod removed (OptiFine's Video Settings): while the
+list is there, the grid is empty and a plain button a mod added to the screen stays with the
+[foreign buttons](#foreign_buttons).
 
 ## vanilla_list
 

@@ -9,6 +9,7 @@ import com.micatechnologies.minecraft.ldic.theme.ElementDef;
 import com.micatechnologies.minecraft.ldic.theme.Problems;
 import com.micatechnologies.minecraft.ldic.theme.ScreenDef;
 import com.micatechnologies.minecraft.ldic.theme.ThemeDef;
+import com.micatechnologies.minecraft.ldic.ui.ForeignLayout;
 import com.micatechnologies.minecraft.ldic.ui.UiNode;
 import com.micatechnologies.minecraft.ldic.ui.UiTree;
 import java.net.URI;
@@ -252,55 +253,27 @@ final class ThemeScreenDriver {
         if (layout.equals("keep")) {
             return;
         }
-        double spacing = d.num("spacing", 4) * ui;
-        String align = d.statik("align", "start");
-        double ax = area[0] * ui;
-        double ay = area[1] * ui;
-        double aw = area[2] * ui;
-        double ah = area[3] * ui;
         List<GuiButton> shown = new ArrayList<>();
         for (GuiButton b : host.buttons()) {
             if (b.visible) {
                 shown.add(b);
             }
         }
-        double total = 0;
-        for (GuiButton b : shown) {
-            total += (layout.equals("row") ? b.width : b.height) + spacing;
+        int[] widths = new int[shown.size()];
+        int[] heights = new int[shown.size()];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = shown.get(i).width;
+            heights[i] = shown.get(i).height;
         }
-        total = Math.max(0, total - spacing);
-        int half = (int) Math.floor((aw - spacing) / 2);
-        if (layout.equals("column") && ay + total > host.gui().height && shown.size() > 1 && half >= 60) {
-            // More buttons than fit between the area's top and the bottom of the screen (several
-            // mods' settings buttons, plus entries, in a small window): two narrower columns, or
-            // the last ones would be pushed onto each other at the screen's edge. A column that
-            // only runs past the area keeps its full-width buttons.
-            for (int i = 0; i < shown.size(); i++) {
-                GuiButton b = shown.get(i);
-                b.width = half;
-                b.x = (int) Math.round(ax + (i % 2) * (half + spacing));
-                b.y = (int) Math.round(ay + (i / 2) * (b.height + spacing));
-            }
-            return;
-        }
-        double start = align.equals("center") ? ((layout.equals("row") ? aw : ah) - total) / 2
-                : align.equals("end") ? (layout.equals("row") ? aw : ah) - total : 0;
-        double pos = start;
-        for (GuiButton b : shown) {
-            if (layout.equals("row")) {
-                b.x = (int) Math.round(ax + pos);
-                b.y = (int) Math.round(ay + (ah - b.height) / 2);
-                pos += b.width + spacing;
-            } else {
-                b.x = (int) Math.round(ax + (aw - b.width) / 2);
-                b.y = (int) Math.round(ay + pos);
-                pos += b.height + spacing;
-            }
-            // A button wider than the area (a 200 px vanilla button at a small UI scale) must still
-            // fit on screen, or part of it cannot be clicked.
-            GuiScreen gui = host.gui();
-            b.x = Math.max(0, Math.min(b.x, gui.width - b.width));
-            b.y = Math.max(0, Math.min(b.y, gui.height - b.height));
+        // Every button on screen and none on top of another, however many the mods add.
+        GuiScreen gui = host.gui();
+        ForeignLayout.Box[] boxes = ForeignLayout.place(widths, heights, area[0] * ui, area[1] * ui, area[2] * ui, area[3] * ui,
+                layout.equals("row"), d.statik("align", "start"), d.num("spacing", 4) * ui, gui.width, gui.height);
+        for (int i = 0; i < boxes.length; i++) {
+            GuiButton b = shown.get(i);
+            b.x = boxes[i].x;
+            b.y = boxes[i].y;
+            b.width = boxes[i].width;
         }
     }
 
