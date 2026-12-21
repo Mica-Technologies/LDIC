@@ -122,11 +122,11 @@ class HudApiTest {
 
     @Test
     void theVersionIsReadAtRunTimeNotInlined() throws ReflectiveOperationException {
-        assertEquals(3, LdicApi.API_VERSION);
+        assertEquals(4, LdicApi.API_VERSION);
         // A compile-time constant would be copied into callers, which then could not tell an
         // older LDIC from a newer one. A field set by a method call is read from LDIC itself.
         Field f = LdicApi.class.getField("API_VERSION");
-        assertEquals(3, f.getInt(null));
+        assertEquals(4, f.getInt(null));
         LdicApi.class.getMethod("hud");
         HudRegistry.class.getMethod("place", String.class, float.class, float.class, float.class, float.class);
         HudRegistry.class.getMethod("themeColours");

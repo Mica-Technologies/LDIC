@@ -21,6 +21,7 @@ launcher that manages `settings.json` does not see it change.
   "pack": { "name": "", "version": "" },
   "hotbar": { "style": "modern", "scale": 1.0, "auto_hide": false, "hide_delay": 2.0 },
   "inventory": { "full_screen": false, "scale_mod_screens": false, "themed": true, "accent": "#4FC3F7" },
+  "sound_devices": { "enabled": true },
   "debug": false
 }
 ```
@@ -47,6 +48,7 @@ launcher that manages `settings.json` does not see it change.
 | `inventory.scale_mod_screens` | `false` | Also scale up other mods' inventory screens in full-screen mode |
 | `inventory.themed` | `true` | Draw the survival inventory, crafting table, chests and the full-screen creative inventory with the menu theme's [inventory screens](../themes/inventory.md), when it has them |
 | `inventory.accent` | `#4FC3F7` | Accent for LDIC's inventory and hotbar when the menu theme has no `accent` constant |
+| `sound_devices.enabled` | `true` | The [Sound Devices](sound-devices.md) page and LDIC's choice of the game's sound device; `false` when another mod in the pack chooses devices |
 | `debug` | `false` | List every theme problem on the menu, outline elements, save loading-screen and world-loading screenshots, log world-loading frame pacing |
 
 ## player.json
@@ -61,6 +63,7 @@ launcher that manages `settings.json` does not see it change.
 | `music_volume` | `1` | LDIC music volume, 0 to 1 (0 turns it off), on top of the game's Master and Music sliders |
 | `loading_details` | `false` | The loading screen's F3 details panel is open; LDIC saves it when the player presses F3 |
 | `hotbar`, `inventory` | the pack's | The player's own hotbar and full-screen choices, saved from LDIC's Config screen and the full-screen button; same keys as in settings.json |
+| `sound_devices` | defaults | The player's [sound devices](sound-devices.md), by name: `game_output` and `voice_input` (`""` for the system default) and `voice_output` (`"@game"` for the game sound's device, `""` for the system default) |
 | `creative_sort` | `{}` | Each creative tab's item order, saved when the player uses the sort button ([Creative search and sort](../inventory/creative.md)) |
 
 ## Other files LDIC keeps

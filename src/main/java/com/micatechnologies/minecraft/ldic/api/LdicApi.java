@@ -1,5 +1,7 @@
 package com.micatechnologies.minecraft.ldic.api;
 
+import com.micatechnologies.minecraft.ldic.client.audio.SoundDevices;
+
 /**
  * The entry point for other mods.
  *
@@ -25,7 +27,7 @@ public final class LdicApi {
      * Raised when something is added to the API, so a mod can check it at run time before using
      * a newer part: 1 = {@link #menus()}, 2 = {@link #hud()}, 3 = {@link HudRegistry#place}
      * (other mods' HUDs placed together with LDIC's), {@link HudRegistry#themeColours} and
-     * {@link HudRegistry#addThemeListener}.
+     * {@link HudRegistry#addThemeListener}, 4 = {@link #audio()} (the player's sound devices).
      *
      * <p>Up to version 1 this was a compile-time constant, which the compiler copies into the
      * calling mod: a mod built against version 1 always reads 1. From version 2 on it is set
@@ -42,7 +44,7 @@ public final class LdicApi {
 
     /** A method call, so that {@link #API_VERSION} is not a constant the compiler inlines. */
     private static int version() {
-        return 3;
+        return 4;
     }
 
     /** Entries on the title screen, the pause menu and the options screen. */
@@ -56,5 +58,13 @@ public final class LdicApi {
      */
     public static HudRegistry hud() {
         return HUD;
+    }
+
+    /**
+     * The sound devices the player picked for voice (microphone and voice output), and the device
+     * the game's own sound plays on. Since API version 4.
+     */
+    public static AudioDevices audio() {
+        return SoundDevices.SHARED;
     }
 }

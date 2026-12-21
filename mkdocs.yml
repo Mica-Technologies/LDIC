@@ -126,6 +126,7 @@ nav:
       - The LDIC API: mods/api.md
   - Help:
       - Troubleshooting: help/troubleshooting.md
+      - Sound devices: help/sound-devices.md
       - Settings: help/settings.md
   - Internals:
       - How LDIC works: design/architecture.md

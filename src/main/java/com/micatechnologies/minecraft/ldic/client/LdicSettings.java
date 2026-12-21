@@ -93,6 +93,13 @@ public final class LdicSettings {
     /** Lists every theme problem on screen, not just a count; saves loading screenshots. */
     public boolean debug = false;
 
+    /** The pack's switch for LDIC's sound device choice (off when another mod picks the devices). */
+    public boolean soundDevicesEnabled = true;
+    /** The player's devices, by name; empty for the system default. Voice output "@game" follows the game's sound. */
+    public String soundGameOutput = "";
+    public String soundVoiceInput = "";
+    public String soundVoiceOutput = "@game";
+
     /**
      * Reads {@code settings.json} (the pack's) and then {@code player.json} (the player's own
      * choices, which win). Each is written with defaults only when it does not exist yet: a
@@ -137,6 +144,12 @@ public final class LdicSettings {
         musicVolume = Math.max(0, Math.min(1, num(player, "music_volume", musicVolume)));
         loadingDetails = bool(player, "loading_details", loadingDetails);
         readHotbarAndInventory(player);
+        JsonObject sound = obj(player, "sound_devices");
+        if (sound != null) {
+            soundGameOutput = str(sound, "game_output", soundGameOutput);
+            soundVoiceInput = str(sound, "voice_input", soundVoiceInput);
+            soundVoiceOutput = str(sound, "voice_output", soundVoiceOutput);
+        }
         JsonObject sorts = obj(player, "creative_sort");
         for (Map.Entry<String, JsonElement> e : sorts == null ? new JsonObject().entrySet() : sorts.entrySet()) {
             if (e.getValue().isJsonObject()) {
@@ -242,6 +255,10 @@ public final class LdicSettings {
             packVersion = str(pack, "version", packVersion);
         }
         debug = bool(o, "debug", debug);
+        JsonObject sound = obj(o, "sound_devices");
+        if (sound != null) {
+            soundDevicesEnabled = bool(sound, "enabled", soundDevicesEnabled);
+        }
         readHotbarAndInventory(o);
     }
 
@@ -264,6 +281,21 @@ public final class LdicSettings {
                 inventoryAccent = (int) (long) accent;
             }
         }
+    }
+
+    /** Saves the player's sound devices in {@code player.json}, keeping the rest. */
+    public void saveSoundDevices(File dir) {
+        File file = new File(dir, "player.json");
+        JsonObject o = file.isFile() ? readObject(file) : null;
+        if (o == null) {
+            o = new JsonObject();
+        }
+        JsonObject sound = new JsonObject();
+        sound.addProperty("game_output", soundGameOutput);
+        sound.addProperty("voice_input", soundVoiceInput);
+        sound.addProperty("voice_output", soundVoiceOutput);
+        o.add("sound_devices", sound);
+        write(file, o);
     }
 
     /** Saves the player's hotbar and inventory choices in {@code player.json}, keeping the rest. */
@@ -335,6 +367,9 @@ public final class LdicSettings {
         inventory.addProperty("themed", inventoryThemed);
         inventory.addProperty("accent", String.format("#%06X", inventoryAccent & 0xFFFFFF));
         o.add("inventory", inventory);
+        JsonObject sound = new JsonObject();
+        sound.addProperty("enabled", soundDevicesEnabled);
+        o.add("sound_devices", sound);
         o.addProperty("debug", debug);
         write(file, o);
     }

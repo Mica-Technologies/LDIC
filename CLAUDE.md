@@ -77,6 +77,15 @@ For other mods (`api`, the only supported surface; no LDIC internals in its sign
   is on (`SumMigration.presetIndex`; LDIC's defaults when `sum.json` lacks them or is absent).
 - `LdicApi.API_VERSION` is set by a method call on purpose (not a compile-time constant, so a
   caller reads the installed LDIC's value); raise it in `version()` when the API gains something.
+- `LdicApi.audio()` (API 4) is the `AudioDevices` interface, implemented by
+  `client.audio.SoundDevices` (no Minecraft or LWJGL types: the API class must load without
+  them). CSM reaches it by reflection, so its names never change. `OpenAl` holds every LWJGL
+  call; `MixinLibraryLWJGLOpenAL` sends paulscode's `AL.create`/`AL.destroy` through it, under
+  `SoundDevices.AL_LOCK` (an ALC call during destroy crashes the game). A daemon thread polls
+  OpenAL and Java Sound every 2 s; the pure `audio.OutputWatch` decides when the game's sound
+  moves (default changed, device lost or back) and `SoundRestart` restarts it on the client
+  thread. `audio.DeviceNames` matches OpenAL names to Java Sound mixers. The page is
+  `menu.SoundDeviceMenu` (a vanilla-class button on the sounds screen, so skins grid it).
 
 Minecraft-facing (`client`):
 - `render`: all drawing goes through `Gfx.gl()`, a per-thread `GlBackend`: `McGl` (GlStateManager +

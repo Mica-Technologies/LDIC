@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.Mixer;
 import javax.sound.sampled.SourceDataLine;
 
 /**
@@ -106,15 +108,21 @@ public final class MusicPlayer {
     private boolean playTrack(String track, long start) {
         try (OggStream ogg = new OggStream(new BufferedInputStream(assets.open(track)))) {
             AudioFormat format = new AudioFormat(ogg.rate(), 16, ogg.channels(), true, false);
-            SourceDataLine line = AudioSystem.getSourceDataLine(format);
             // ~100 ms of buffer: fades and volume changes take effect quickly.
             int bytes = Math.max(4096, (int) (ogg.rate() * ogg.channels() * 2 * 0.1));
-            line.open(format, bytes * 2);
-            line.start();
+            int generation = SoundDevices.SHARED.generation();
+            SourceDataLine line = openLine(format, bytes * 2);
             Ldic.LOGGER.info("LDIC: playing music '{}' ({} Hz, {} channel(s))", track, ogg.rate(), ogg.channels());
             byte[] buf = new byte[bytes];
             try {
                 while (true) {
+                    if (generation != SoundDevices.SHARED.generation()) {
+                        // The game's sound moved to another device: the music follows it.
+                        generation = SoundDevices.SHARED.generation();
+                        line.stop();
+                        line.close();
+                        line = openLine(format, bytes * 2);
+                    }
                     double t = (System.nanoTime() - start) / 1e9;
                     double fadeIn = music.fadeIn <= 0 ? 1 : Math.min(1, t / music.fadeIn);
                     double fade = fadeGain();
@@ -137,6 +145,29 @@ public final class MusicPlayer {
             Ldic.LOGGER.error("LDIC could not play music track '{}': {}", track, e.toString());
             return music.tracks.size() > 1;
         }
+    }
+
+    /** A started line on the device the game's sound plays on, or on the default device. */
+    private static SourceDataLine openLine(AudioFormat format, int bufferBytes) throws LineUnavailableException {
+        Mixer.Info game = SoundDevices.SHARED.gameMixer();
+        SourceDataLine line = null;
+        if (game != null) {
+            try {
+                line = AudioSystem.getSourceDataLine(format, game);
+                line.open(format, bufferBytes);
+            } catch (LineUnavailableException | RuntimeException e) {
+                if (line != null) {
+                    line.close();
+                }
+                line = null;
+            }
+        }
+        if (line == null) {
+            line = AudioSystem.getSourceDataLine(format);
+            line.open(format, bufferBytes);
+        }
+        line.start();
+        return line;
     }
 
     private double fadeGain() {

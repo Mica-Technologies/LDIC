@@ -53,6 +53,7 @@ or later while the game runs.
 | 1 | Menu entries and pages (`LdicApi.menus()`) |
 | 2 | [Reserved HUD areas](#reserved-hud-areas) (`LdicApi.hud()`) |
 | 3 | [Moving your own HUD clear of reserved areas](#moving-your-own-hud-clear-of-reserved-areas) (`LdicApi.hud().place`), [the HUD theme colours](#the-hud-theme-colours) (`themeColours()`, `addThemeListener`) |
+| 4 | [The player's sound devices](#the-players-sound-devices) (`LdicApi.audio()`) |
 
 A player may have an older LDIC than the one you compiled against, so check the version before
 using a newer part:
@@ -326,6 +327,40 @@ LdicApi.hud().addThemeListener(() -> {
   it on later changes.
 - With LDIC optional, call both from your bridge class (the one that names LDIC types), behind
   the same `API_VERSION >= 3` check as above, and hand your HUDs plain ints.
+
+## The player's sound devices
+
+Since API version 4. Players pick a microphone and a voice output on LDIC's
+[Sound Devices](../help/sound-devices.md) page. A mod that captures or plays audio itself through
+Java Sound (voice chat, radios) reads them here instead of always using the system defaults:
+
+```java
+AudioDevices audio = LdicApi.audio();
+Mixer.Info mic = audio.voiceCaptureMixer();      // null: use the default
+TargetDataLine line = mic == null
+    ? AudioSystem.getTargetDataLine(format)
+    : AudioSystem.getTargetDataLine(format, mic);
+
+Mixer.Info out = audio.voicePlaybackMixer();     // null: use the default
+String game = audio.gameOutputDevice();          // for your diagnostics; null while sound is down
+
+audio.addListener(() -> reopenMyOutputLine());   // a choice or a device changed
+```
+
+- Every method is safe to call from any thread and never throws. A `Mixer.Info` you get is one
+  `AudioSystem.getMixerInfo()` lists at that moment; when the player's device is unplugged you
+  get null instead of a stale one. Opening a line can still fail if the device goes away in
+  between, so keep a fall-back to the default.
+- A device is only offered for the microphone if it can open a mono 16-bit line at 8, 16, 48 or
+  44.1 kHz, and for voice output if it can open a 16-bit stereo line at 16 or 44.1 kHz.
+- `voicePlaybackMixer()` follows the game's own sound device by default (LDIC matches the
+  OpenAL device to its Java Sound mixer), so voices play where the game does.
+- `voiceCaptureMixer()` is cheap enough to call each time you open the microphone. A listener
+  runs on the client thread after either mixer may have changed: close a line you keep open and
+  open it again. `removeListener` removes it; one that throws is logged once and kept.
+- The names `LdicApi.API_VERSION`, `LdicApi.audio()` and the five `AudioDevices` methods never
+  change, so a mod that keeps LDIC optional may reach them by reflection: read `API_VERSION`,
+  call the static `audio()`, and look the methods up on the public `AudioDevices` interface.
 
 ## Trying it without a second mod
 

@@ -37,6 +37,8 @@
     "AccessorMinecraft",
     "AccessorServerListEntryNormal",
     "AccessorServerSelectionList",
+    "AccessorSoundHandler",
+    "AccessorSoundManager",
     "MixinForgeHooksClient",
     "MixinGuiAdvancement",
     "MixinGuiAdvancementTab",
@@ -48,6 +50,7 @@
     "MixinGuiListExtended",
     "MixinGuiScreenAdvancements",
     "MixinGuiSlot",
+    "MixinLibraryLWJGLOpenAL",
     "MixinLoadingScreenRenderer",
     "MixinMinecraft",
     "MixinSplashProgress"
